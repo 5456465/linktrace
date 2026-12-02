@@ -1,0 +1,25 @@
+# Secrets - never commit
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*credentials*.json
+*service-account*.json
+node_modules/
+__pycache__/
+*.pyc
+.venv/
+venv/
+dist/
+build/
+.DS_Store
+*.log
+
+# Local report state
+*-jobs.sqlite3*
+*-jobs.worker
+
+# Relate uses its lock markers and WAL segment to recognize copied stores
+!data/relate-store/wal/*.log
+**/.cypherlite.writer

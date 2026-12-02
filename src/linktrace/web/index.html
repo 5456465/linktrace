@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>LinkTrace · Filing research</title>
+  <link rel="stylesheet" href="/static/style.css">
+  <script defer src="/static/app.js"></script>
+</head>
+<body>
+  <header class="topbar"><div class="topbar-inner">
+    <a class="brand" href="/"><span class="brand-icon" aria-hidden="true"><i></i><i></i><i></i></span>LinkTrace</a>
+    <div class="engine"><span></span> Relate directory store</div>
+  </div></header>
+  <main>
+    <section class="intro">
+      <div class="overline">PUBLIC FILINGS RESEARCH</div>
+      <h1>Compare companies.<br>Trace every number.</h1>
+      <p>Follow reported results from company to filing to the original evidence.</p>
+    </section>
+    <form id="ask-form" class="question card">
+      <label for="question">Research question</label>
+      <textarea id="question" rows="2" required maxlength="2000">Compare Home Depot and Lowe’s on revenue and operating cash flow, FY2023 vs FY2025. Explain the difference using official filings.</textarea>
+      <div class="actions"><button id="ask" type="submit" class="primary">Run research <span aria-hidden="true">↗</span></button><button id="follow" type="button" hidden>Ask about the second company</button></div>
+    </form>
+    <p id="status" class="status" role="status"></p>
+    <section id="results" hidden>
+      <div class="result-header"><h2>Research results</h2><span id="coverage" class="coverage"></span></div>
+      <p id="ranking" class="coverage"></p>
+      <p id="inherited" class="inherited" hidden></p>
+      <div class="result-grid">
+        <section class="card facts">
+          <div class="card-heading"><h3>Reported financials</h3><p>Consolidated figures · select a value to open its evidence</p></div>
+          <div class="scroll"><table><thead id="table-head"></thead><tbody id="table-body"></tbody></table></div>
+        </section>
+        <section class="card conclusion">
+          <div class="card-heading"><h3>Conclusion</h3><p id="draft-status"></p></div>
+          <div id="claims"></div>
+          <details id="gaps"><summary>Coverage gaps</summary><ul></ul></details>
+        </section>
+      </div>
+      <div class="result-grid lower">
+        <section class="card graph-card">
+          <div class="card-heading"><h3>Evidence graph</h3><p>Open a person, event, topic or evidence node to inspect its connections.</p></div>
+          <div class="graph-toolbar"><button type="button" id="back-graph" hidden>← Comparison graph</button><span id="graph-count"></span></div>
+          <div class="network" id="graph"></div>
+          <details class="query"><summary>Cypher and parameters</summary><pre id="cypher"></pre><pre id="params"></pre></details>
+        </section>
+        <section class="card evidence" id="evidence-panel">
+          <div class="card-heading"><h3>Evidence inspector</h3><p>Open a filing row or excerpt to see its source.</p></div>
+          <div id="evidence-content"></div>
+          <div id="evidence-list"></div>
+        </section>
+      </div>
+    </section>
+    <section class="card report-card">
+      <div class="card-heading"><h3>Deep reports</h3><p>Publish a Markdown report with citations and coverage.</p></div>
+      <div class="report-actions"><button type="button" id="submit-report" disabled>Submit current research</button><span id="report-status" role="status"></span></div>
+      <div id="report-list"></div>
+      <pre id="report-preview" hidden></pre>
+    </section>
+  </main>
+</body>
+</html>

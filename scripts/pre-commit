@@ -1,0 +1,33 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+pattern='(^|[^[:alnum:]_])(sk-[A-Za-z0-9_-]{20,}|gh[pousr]_[A-Za-z0-9]{25,}|github_pat_[A-Za-z0-9_]{25,}|(AKIA|ASIA)[0-9A-Z]{16}|xox[baprs]-[A-Za-z0-9-]{18,})([^[:alnum:]_]|$)|(^|[^[:alnum:]_])(LINKTRACE_LLM_API_KEY|OPENAI_API_KEY)[[:space:]]*=[[:space:]]*[^[:space:]"$'\''][^[:space:]]{11,}'
+
+case "${1:---staged}" in
+  --staged)
+    if git grep --cached -I -l -E "$pattern" -- .; then
+      echo "A staged file contains a credential-shaped value." >&2
+      exit 1
+    else
+      code=$?
+    fi
+    ;;
+  --worktree)
+    if rg --hidden -I --files-with-matches -g '!.git' -g '!.agents' -g '!.codex' -g '!.aws' \
+      -g '!data/relate-store/**' -e "$pattern" .; then
+      echo "A workspace file contains a credential-shaped value." >&2
+      exit 1
+    else
+      code=$?
+    fi
+    ;;
+  *)
+    echo "Use --staged or --worktree." >&2
+    exit 2
+    ;;
+esac
+
+# Both grep implementations return one for an ordinary no-match result.
+if [[ "$code" -ne 1 ]]; then
+  exit "$code"
+fi

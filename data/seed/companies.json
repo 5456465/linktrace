@@ -1,0 +1,250 @@
+{
+  "snapshot_version": "sec-hd-low-20261128-v1",
+  "companies": [
+    {
+      "company_id": "NYSE:HD",
+      "name": "The Home Depot",
+      "aliases": [
+        "Home Depot",
+        "HD",
+        "The Home Depot, Inc."
+      ],
+      "market": "NYSE",
+      "currency": "USD",
+      "sector": "Home improvement retail"
+    },
+    {
+      "company_id": "NYSE:LOW",
+      "name": "Lowe’s",
+      "aliases": [
+        "Lowe's",
+        "Lowes",
+        "LOW",
+        "Lowe's Companies, Inc."
+      ],
+      "market": "NYSE",
+      "currency": "USD",
+      "sector": "Home improvement retail"
+    }
+  ],
+  "years": [
+    2023,
+    2025
+  ],
+  "coverage_years": [
+    2023,
+    2024,
+    2025
+  ],
+  "captured_at": "2026-11-28",
+  "metrics": [
+    "revenue",
+    "operating_cash_flow"
+  ],
+  "filings": [
+    {
+      "filing_id": "sec-0001628280-26-019436",
+      "company_id": "NYSE:HD",
+      "fiscal_period": 2025,
+      "title": "Home Depot FY2025 Form 10-K",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/354950/000162828026019436/hd-20260201.htm",
+      "publication": "2026-03-18",
+      "captured_at": "2026-11-28",
+      "capture_sha256": "fe86987dbee5ac80041b35ab1aa419cefbe580102eeea32da9975c86c3b1d5ca",
+      "form": "10-K"
+    },
+    {
+      "filing_id": "sec-0000060667-26-000029",
+      "company_id": "NYSE:LOW",
+      "fiscal_period": 2025,
+      "title": "Lowe’s FY2025 Form 10-K",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/60667/000006066726000029/low-20260130.htm",
+      "publication": "2026-03-23",
+      "captured_at": "2026-11-28",
+      "capture_sha256": "19ecff4b35fc966851655d322f762b974f455d18ba8beb73c1863dd587dc9f11",
+      "form": "10-K"
+    },
+    {
+      "filing_id": "sec-0000354950-14-000038",
+      "company_id": "NYSE:HD",
+      "fiscal_period": 2014,
+      "title": "Home Depot 2014 Form 8-K",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/354950/000035495014000038/hd_8kx10102014.htm",
+      "publication": "2014-10-13",
+      "captured_at": "2026-11-28",
+      "capture_sha256": "61eaaf60a096cc520fc27499c9b0e0bebbc212cd3bcddfb83f0b1f96b21059ce",
+      "form": "8-K"
+    }
+  ],
+  "people": [
+    {
+      "person_id": "person-marvin-ellison",
+      "name": "Marvin R. Ellison",
+      "role": "Retail executive"
+    },
+    {
+      "person_id": "person-teresa-wynn-roseborough",
+      "name": "Teresa Wynn Roseborough",
+      "role": "Executive vice president, general counsel and corporate secretary"
+    }
+  ],
+  "events": [
+    {
+      "event_id": "event-ellison-hd-departure",
+      "title": "Marvin Ellison leaves Home Depot",
+      "declared_date": "2014-10-13",
+      "kind": "leadership change",
+      "evidence_id": "E-hd-2014-ellison"
+    },
+    {
+      "event_id": "event-hd-gms-acquisition",
+      "title": "Home Depot completes the GMS acquisition",
+      "declared_date": "2025-09-04",
+      "kind": "acquisition",
+      "evidence_id": "E-hd-2025-gms-acquisition"
+    }
+  ],
+  "topics": [
+    {
+      "topic_id": "topic-inventory-and-cash-flow",
+      "label": "Inventory and operating cash flow",
+      "aliases": [
+        "working capital",
+        "inventory"
+      ]
+    },
+    {
+      "topic_id": "topic-acquisitions",
+      "label": "Acquisitions",
+      "aliases": [
+        "business combinations",
+        "mergers"
+      ]
+    }
+  ],
+  "edges": [
+    [
+      "PEER_OF",
+      "Company",
+      "NYSE:HD",
+      "Company",
+      "NYSE:LOW",
+      {
+        "basis": "Home improvement retail"
+      }
+    ],
+    [
+      "MENTIONS",
+      "Filing",
+      "sec-0000060667-26-000029",
+      "Person",
+      "person-marvin-ellison"
+    ],
+    [
+      "MENTIONS",
+      "Filing",
+      "sec-0000354950-14-000038",
+      "Person",
+      "person-marvin-ellison"
+    ],
+    [
+      "MENTIONS",
+      "Event",
+      "event-ellison-hd-departure",
+      "Person",
+      "person-marvin-ellison"
+    ],
+    [
+      "HOLDS_ROLE",
+      "Person",
+      "person-marvin-ellison",
+      "Company",
+      "NYSE:HD",
+      {
+        "role": "EVP, U.S. Stores",
+        "period": "2008–2014",
+        "evidence_id": "E-hd-2014-ellison"
+      }
+    ],
+    [
+      "HOLDS_ROLE",
+      "Person",
+      "person-marvin-ellison",
+      "Company",
+      "NYSE:LOW",
+      {
+        "role": "Chairman, president and CEO",
+        "period": "Reported in FY2025 Form 10-K",
+        "evidence_id": "E-low-2025-ellison"
+      }
+    ],
+    [
+      "PARTICIPATES_IN",
+      "Company",
+      "NYSE:HD",
+      "Event",
+      "event-ellison-hd-departure"
+    ],
+    [
+      "PARTICIPATES_IN",
+      "Person",
+      "person-marvin-ellison",
+      "Event",
+      "event-ellison-hd-departure"
+    ],
+    [
+      "ABOUT",
+      "Filing",
+      "sec-0001628280-26-019436",
+      "Topic",
+      "topic-inventory-and-cash-flow"
+    ],
+    [
+      "ABOUT",
+      "Filing",
+      "sec-0000060667-26-000029",
+      "Topic",
+      "topic-inventory-and-cash-flow"
+    ],
+    [
+      "MENTIONS",
+      "Filing",
+      "sec-0000354950-14-000038",
+      "Person",
+      "person-teresa-wynn-roseborough"
+    ],
+    [
+      "HOLDS_ROLE",
+      "Person",
+      "person-teresa-wynn-roseborough",
+      "Company",
+      "NYSE:HD",
+      {
+        "role": "Executive vice president, general counsel and corporate secretary",
+        "period": "Reported on 2014-10-13",
+        "evidence_id": "E-hd-2014-roseborough"
+      }
+    ],
+    [
+      "PARTICIPATES_IN",
+      "Company",
+      "NYSE:HD",
+      "Event",
+      "event-hd-gms-acquisition"
+    ],
+    [
+      "ABOUT",
+      "Filing",
+      "sec-0001628280-26-019436",
+      "Topic",
+      "topic-acquisitions"
+    ],
+    [
+      "ABOUT",
+      "Event",
+      "event-hd-gms-acquisition",
+      "Topic",
+      "topic-acquisitions"
+    ]
+  ]
+}

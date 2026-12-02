@@ -1,0 +1,13 @@
+company_id,fiscal_period,metric_id,value_decimal,unit,currency,scope,status,filing_id,evidence_id
+NYSE:HD,2023,revenue,152669,million,USD,consolidated,ok,sec-0001628280-26-019436,E-hd-2025-revenue-2023
+NYSE:HD,2024,revenue,159514,million,USD,consolidated,ok,sec-0001628280-26-019436,E-hd-2025-revenue-2024
+NYSE:HD,2025,revenue,164683,million,USD,consolidated,ok,sec-0001628280-26-019436,E-hd-2025-revenue-2025
+NYSE:HD,2023,operating_cash_flow,21172,million,USD,consolidated,ok,sec-0001628280-26-019436,E-hd-2025-operating_cash_flow-2023
+NYSE:HD,2024,operating_cash_flow,19810,million,USD,consolidated,ok,sec-0001628280-26-019436,E-hd-2025-operating_cash_flow-2024
+NYSE:HD,2025,operating_cash_flow,16325,million,USD,consolidated,ok,sec-0001628280-26-019436,E-hd-2025-operating_cash_flow-2025
+NYSE:LOW,2023,revenue,86377,million,USD,consolidated,ok,sec-0000060667-26-000029,E-low-2025-revenue-2023
+NYSE:LOW,2024,revenue,83674,million,USD,consolidated,ok,sec-0000060667-26-000029,E-low-2025-revenue-2024
+NYSE:LOW,2025,revenue,86286,million,USD,consolidated,ok,sec-0000060667-26-000029,E-low-2025-revenue-2025
+NYSE:LOW,2023,operating_cash_flow,8140,million,USD,consolidated,ok,sec-0000060667-26-000029,E-low-2025-operating_cash_flow-2023
+NYSE:LOW,2024,operating_cash_flow,9625,million,USD,consolidated,ok,sec-0000060667-26-000029,E-low-2025-operating_cash_flow-2024
+NYSE:LOW,2025,operating_cash_flow,9864,million,USD,consolidated,ok,sec-0000060667-26-000029,E-low-2025-operating_cash_flow-2025

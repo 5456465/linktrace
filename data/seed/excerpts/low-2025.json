@@ -1,0 +1,97 @@
+[
+  {
+    "evidence_id": "E-low-2025-revenue-2023",
+    "filing_id": "sec-0000060667-26-000029",
+    "title": "FY2023 · Net sales",
+    "section": "Item 8 • Consolidated Statements of Earnings",
+    "source_url": "https://www.sec.gov/Archives/edgar/data/60667/000006066726000029/low-20260130.htm#:~:text=86%2C377",
+    "excerpt": "Lowe’s reported net sales of USD 86,377 million for FY2023.",
+    "kind": "financial_row",
+    "metric_id": "revenue",
+    "fiscal_period": 2023,
+    "value_decimal": "86377"
+  },
+  {
+    "evidence_id": "E-low-2025-revenue-2024",
+    "filing_id": "sec-0000060667-26-000029",
+    "title": "FY2024 · Net sales",
+    "section": "Item 8 • Consolidated Statements of Earnings",
+    "source_url": "https://www.sec.gov/Archives/edgar/data/60667/000006066726000029/low-20260130.htm#:~:text=83%2C674",
+    "excerpt": "Lowe’s reported net sales of USD 83,674 million for FY2024.",
+    "kind": "financial_row",
+    "metric_id": "revenue",
+    "fiscal_period": 2024,
+    "value_decimal": "83674"
+  },
+  {
+    "evidence_id": "E-low-2025-revenue-2025",
+    "filing_id": "sec-0000060667-26-000029",
+    "title": "FY2025 · Net sales",
+    "section": "Item 8 • Consolidated Statements of Earnings",
+    "source_url": "https://www.sec.gov/Archives/edgar/data/60667/000006066726000029/low-20260130.htm#:~:text=86%2C286",
+    "excerpt": "Lowe’s reported net sales of USD 86,286 million for FY2025.",
+    "kind": "financial_row",
+    "metric_id": "revenue",
+    "fiscal_period": 2025,
+    "value_decimal": "86286"
+  },
+  {
+    "evidence_id": "E-low-2025-operating_cash_flow-2023",
+    "filing_id": "sec-0000060667-26-000029",
+    "title": "FY2023 · Net cash provided by operating activities",
+    "section": "Item 8 • Consolidated Statements of Cash Flows",
+    "source_url": "https://www.sec.gov/Archives/edgar/data/60667/000006066726000029/low-20260130.htm#:~:text=8%2C140",
+    "excerpt": "Lowe’s reported net cash provided by operating activities of USD 8,140 million for FY2023.",
+    "kind": "financial_row",
+    "metric_id": "operating_cash_flow",
+    "fiscal_period": 2023,
+    "value_decimal": "8140"
+  },
+  {
+    "evidence_id": "E-low-2025-operating_cash_flow-2024",
+    "filing_id": "sec-0000060667-26-000029",
+    "title": "FY2024 · Net cash provided by operating activities",
+    "section": "Item 8 • Consolidated Statements of Cash Flows",
+    "source_url": "https://www.sec.gov/Archives/edgar/data/60667/000006066726000029/low-20260130.htm#:~:text=9%2C625",
+    "excerpt": "Lowe’s reported net cash provided by operating activities of USD 9,625 million for FY2024.",
+    "kind": "financial_row",
+    "metric_id": "operating_cash_flow",
+    "fiscal_period": 2024,
+    "value_decimal": "9625"
+  },
+  {
+    "evidence_id": "E-low-2025-operating_cash_flow-2025",
+    "filing_id": "sec-0000060667-26-000029",
+    "title": "FY2025 · Net cash provided by operating activities",
+    "section": "Item 8 • Consolidated Statements of Cash Flows",
+    "source_url": "https://www.sec.gov/Archives/edgar/data/60667/000006066726000029/low-20260130.htm#:~:text=9%2C864",
+    "excerpt": "Lowe’s reported net cash provided by operating activities of USD 9,864 million for FY2025.",
+    "kind": "financial_row",
+    "metric_id": "operating_cash_flow",
+    "fiscal_period": 2025,
+    "value_decimal": "9864"
+  },
+  {
+    "evidence_id": "E-low-2025-cash-drivers",
+    "filing_id": "sec-0000060667-26-000029",
+    "title": "Inventory and operating cash flow",
+    "section": "Item 7 • Cash Flows Provided by Operating Activities",
+    "source_url": "https://www.sec.gov/Archives/edgar/data/60667/000006066726000029/low-20260130.htm#:~:text=inventory%20optimization%20efforts",
+    "excerpt": "Lowe’s attributed the latest annual increase in operating cash flow primarily to merchandise inventory changes from inventory optimization. Lower earnings and the timing of tax payments after Hurricane Helene relief partly offset the increase.",
+    "kind": "filing",
+    "topic_ids": [
+      "topic-inventory-and-cash-flow"
+    ],
+    "comparison_period": "FY2025 versus FY2024"
+  },
+  {
+    "evidence_id": "E-low-2025-ellison",
+    "filing_id": "sec-0000060667-26-000029",
+    "title": "Marvin Ellison’s disclosed roles",
+    "section": "Information About Our Executive Officers",
+    "source_url": "https://www.sec.gov/Archives/edgar/data/60667/000006066726000029/low-20260130.htm#:~:text=Marvin%20R.%20Ellison",
+    "excerpt": "Lowe’s identifies Marvin Ellison as its chairman, president and chief executive officer and lists his former role overseeing U.S. stores at Home Depot.",
+    "kind": "filing",
+    "person_id": "person-marvin-ellison"
+  }
+]

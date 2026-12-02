@@ -1,0 +1,22 @@
+[
+  {
+    "evidence_id": "E-hd-2014-ellison",
+    "filing_id": "sec-0000354950-14-000038",
+    "title": "Marvin Ellison’s departure from Home Depot",
+    "section": "Item 5.02",
+    "source_url": "https://www.sec.gov/Archives/edgar/data/354950/000035495014000038/hd_8kx10102014.htm#:~:text=Marvin%20R.%20Ellison",
+    "excerpt": "Home Depot disclosed that Marvin Ellison, its executive vice president for U.S. stores, gave notice of his resignation effective October 31, 2014.",
+    "kind": "filing",
+    "person_id": "person-marvin-ellison"
+  },
+  {
+    "evidence_id": "E-hd-2014-roseborough",
+    "filing_id": "sec-0000354950-14-000038",
+    "title": "Teresa Wynn Roseborough signs Home Depot’s Form 8-K",
+    "section": "Signature",
+    "source_url": "https://www.sec.gov/Archives/edgar/data/354950/000035495014000038/hd_8kx10102014.htm#:~:text=Teresa%20Wynn%20Roseborough",
+    "excerpt": "Teresa Wynn Roseborough signed the October 13, 2014 Form 8-K on Home Depot’s behalf as its executive vice president, general counsel and corporate secretary.",
+    "kind": "filing",
+    "person_id": "person-teresa-wynn-roseborough"
+  }
+]

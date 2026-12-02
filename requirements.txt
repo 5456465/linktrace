@@ -1,0 +1,4 @@
+relate-db==1.4.0
+fastapi==0.135.1
+uvicorn==0.41.0
+openai==2.30.0

@@ -1,0 +1,108 @@
+{
+  "format_version": 5,
+  "next_node_id": 48,
+  "next_rel_id": 79,
+  "checkpoint_lsn": 5,
+  "commit_ts": 5,
+  "node_parts": [
+    {
+      "path": "nodes/0-262144-1287075632a9f4a72a3f5806e888e9ce.parquet",
+      "id_lo": 0,
+      "id_hi": 262144,
+      "rows": 48,
+      "bytes": 10705
+    }
+  ],
+  "rel_parts": [
+    {
+      "path": "relationships/0-262144-678bb24469b4f06212a421260c9d9d1b.parquet",
+      "id_lo": 0,
+      "id_hi": 262144,
+      "rows": 79,
+      "bytes": 2544
+    }
+  ],
+  "bytes_per_node": 223.02083333333334,
+  "bytes_per_rel": 32.20253164556962,
+  "codec": "parquet",
+  "indexes": [
+    {
+      "name": "evidence_embeddings",
+      "label": "Evidence",
+      "property": "embedding#VECTOR#evidence_embeddings"
+    }
+  ],
+  "constraints": [],
+  "theater": {
+    "databases": {
+      "neo4j": [
+        25,
+        false
+      ],
+      "system": [
+        25,
+        false
+      ],
+      "system_ontologies": [
+        25,
+        false
+      ]
+    },
+    "index_details": {
+      "evidence_embeddings": {
+        "kind": "Vector",
+        "relationship": false,
+        "labels": [
+          "Evidence"
+        ],
+        "properties": [
+          "embedding"
+        ],
+        "with_properties": []
+      }
+    },
+    "index_options": {
+      "evidence_embeddings": {
+        "indexConfig": {
+          "t": "map",
+          "v": {
+            "vector.default_search_expansion_factor": {
+              "t": "float",
+              "v": 3.0
+            },
+            "vector.dimensions": {
+              "t": "int",
+              "v": 64
+            },
+            "vector.hnsw.ef_construction": {
+              "t": "int",
+              "v": 100
+            },
+            "vector.hnsw.m": {
+              "t": "int",
+              "v": 16
+            },
+            "vector.quantization.type": {
+              "t": "string",
+              "v": "BINARY"
+            },
+            "vector.similarity_function": {
+              "t": "string",
+              "v": "COSINE"
+            }
+          }
+        }
+      }
+    },
+    "graph_types": {},
+    "current_graph_type": {
+      "node_types": [],
+      "edge_types": [],
+      "constraints": [],
+      "drop_constraint_names": []
+    },
+    "derived_constraints": {}
+  },
+  "query_engine": "in-memory",
+  "write_engine": "local"
+}

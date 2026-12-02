@@ -1,0 +1,17 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "linktrace"
+version = "0.1.0"
+description = "Filing-backed company research with an embedded Relate graph"
+requires-python = ">=3.12,<3.13"
+dependencies = ["relate-db==1.4.0"]
+license = {file = "LICENSE"}
+
+[project.scripts]
+linktrace = "linktrace.__main__:main"
+
+[tool.setuptools.package-data]
+"linktrace.web" = ["index.html", "static/*.css", "static/*.js"]

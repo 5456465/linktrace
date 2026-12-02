@@ -1,0 +1,99 @@
+[
+  {
+    "evidence_id": "E-hd-2025-revenue-2023",
+    "filing_id": "sec-0001628280-26-019436",
+    "title": "FY2023 · Net sales",
+    "section": "Item 8 • Consolidated Statements of Earnings",
+    "source_url": "https://www.sec.gov/Archives/edgar/data/354950/000162828026019436/hd-20260201.htm#:~:text=152%2C669",
+    "excerpt": "The Home Depot reported net sales of USD 152,669 million for FY2023.",
+    "kind": "financial_row",
+    "metric_id": "revenue",
+    "fiscal_period": 2023,
+    "value_decimal": "152669"
+  },
+  {
+    "evidence_id": "E-hd-2025-revenue-2024",
+    "filing_id": "sec-0001628280-26-019436",
+    "title": "FY2024 · Net sales",
+    "section": "Item 8 • Consolidated Statements of Earnings",
+    "source_url": "https://www.sec.gov/Archives/edgar/data/354950/000162828026019436/hd-20260201.htm#:~:text=159%2C514",
+    "excerpt": "The Home Depot reported net sales of USD 159,514 million for FY2024.",
+    "kind": "financial_row",
+    "metric_id": "revenue",
+    "fiscal_period": 2024,
+    "value_decimal": "159514"
+  },
+  {
+    "evidence_id": "E-hd-2025-revenue-2025",
+    "filing_id": "sec-0001628280-26-019436",
+    "title": "FY2025 · Net sales",
+    "section": "Item 8 • Consolidated Statements of Earnings",
+    "source_url": "https://www.sec.gov/Archives/edgar/data/354950/000162828026019436/hd-20260201.htm#:~:text=164%2C683",
+    "excerpt": "The Home Depot reported net sales of USD 164,683 million for FY2025.",
+    "kind": "financial_row",
+    "metric_id": "revenue",
+    "fiscal_period": 2025,
+    "value_decimal": "164683"
+  },
+  {
+    "evidence_id": "E-hd-2025-operating_cash_flow-2023",
+    "filing_id": "sec-0001628280-26-019436",
+    "title": "FY2023 · Net cash provided by operating activities",
+    "section": "Item 8 • Consolidated Statements of Cash Flows",
+    "source_url": "https://www.sec.gov/Archives/edgar/data/354950/000162828026019436/hd-20260201.htm#:~:text=21%2C172",
+    "excerpt": "The Home Depot reported net cash provided by operating activities of USD 21,172 million for FY2023.",
+    "kind": "financial_row",
+    "metric_id": "operating_cash_flow",
+    "fiscal_period": 2023,
+    "value_decimal": "21172"
+  },
+  {
+    "evidence_id": "E-hd-2025-operating_cash_flow-2024",
+    "filing_id": "sec-0001628280-26-019436",
+    "title": "FY2024 · Net cash provided by operating activities",
+    "section": "Item 8 • Consolidated Statements of Cash Flows",
+    "source_url": "https://www.sec.gov/Archives/edgar/data/354950/000162828026019436/hd-20260201.htm#:~:text=19%2C810",
+    "excerpt": "The Home Depot reported net cash provided by operating activities of USD 19,810 million for FY2024.",
+    "kind": "financial_row",
+    "metric_id": "operating_cash_flow",
+    "fiscal_period": 2024,
+    "value_decimal": "19810"
+  },
+  {
+    "evidence_id": "E-hd-2025-operating_cash_flow-2025",
+    "filing_id": "sec-0001628280-26-019436",
+    "title": "FY2025 · Net cash provided by operating activities",
+    "section": "Item 8 • Consolidated Statements of Cash Flows",
+    "source_url": "https://www.sec.gov/Archives/edgar/data/354950/000162828026019436/hd-20260201.htm#:~:text=16%2C325",
+    "excerpt": "The Home Depot reported net cash provided by operating activities of USD 16,325 million for FY2025.",
+    "kind": "financial_row",
+    "metric_id": "operating_cash_flow",
+    "fiscal_period": 2025,
+    "value_decimal": "16325"
+  },
+  {
+    "evidence_id": "E-hd-2025-cash-drivers",
+    "filing_id": "sec-0001628280-26-019436",
+    "title": "Working capital and payment timing",
+    "section": "Item 7 • Cash Flows Summary",
+    "source_url": "https://www.sec.gov/Archives/edgar/data/354950/000162828026019436/hd-20260201.htm#:~:text=timing%20of%20vendor%20payments",
+    "excerpt": "Home Depot attributed the latest annual decline in operating cash flow mainly to working-capital changes, including vendor payment timing and higher inventory. The timing of a deferred federal tax payment also contributed.",
+    "kind": "filing",
+    "topic_ids": [
+      "topic-inventory-and-cash-flow"
+    ],
+    "comparison_period": "FY2025 versus FY2024"
+  },
+  {
+    "evidence_id": "E-hd-2025-gms-acquisition",
+    "filing_id": "sec-0001628280-26-019436",
+    "title": "Home Depot completes the GMS acquisition",
+    "section": "Item 8 • Note 13: Acquisitions",
+    "source_url": "https://www.sec.gov/Archives/edgar/data/354950/000162828026019436/hd-20260201.htm#:~:text=the%20merger%20was%20completed%20on%20September%204%2C%202025",
+    "excerpt": "Home Depot completed its acquisition of GMS on September 4, 2025. GMS became a direct subsidiary of SRS and an indirect wholly owned subsidiary of Home Depot.",
+    "kind": "filing",
+    "topic_ids": [
+      "topic-acquisitions"
+    ]
+  }
+]
