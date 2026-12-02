@@ -1,0 +1,11 @@
+{
+  "XOM": {
+    "cik": 2115436,
+    "predecessor_cik": 34088,
+    "reason": "Successor registrant from the 2026 reorganization; the predecessor holds the Form 10-K history.",
+    "sources": [
+      "https://data.sec.gov/submissions/CIK0002115436.json",
+      "https://data.sec.gov/submissions/CIK0000034088.json"
+    ]
+  }
+}

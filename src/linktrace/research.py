@@ -11,7 +11,7 @@ from .llm import Drafter, DraftUnavailable, NEEDS_KEY
 from .model import METRICS
 from .publisher import publish_claims
 from .retrieval import search_evidence
-from .traversal import resolve_company, traverse_graph
+from .traversal import COMPANIES_QUERY, company_ticker, resolve_company, traverse_graph
 
 CANONICAL_QUESTION = (
     "Compare Home Depot and Lowe’s on revenue and operating cash flow, FY2023 vs FY2025. "
@@ -58,12 +58,21 @@ def normal(text):
 
 
 def parse_question(graph, question, context, parsed=None):
-    available = graph.query("MATCH (c:Company) RETURN properties(c) AS company ORDER BY c.company_id LIMIT 100")
+    available = graph.query(COMPANIES_QUERY)
+    folded_question = normal(question)
+    word_boundary = r"(?<!\w){}(?!\w)"
     names = {}
     for row in available:
         c = row["company"]
-        for alias in [c["name"], c["company_id"], *c["aliases"]]:
-            if re.search(r"(?<![\w])" + re.escape(normal(alias)) + r"(?![\w])", normal(question)):
+        exact = {company_ticker(c), *c.get("exact_aliases", [])} - {""}
+        exact_folded = {normal(alias) for alias in exact}
+        for alias in [c["name"], c["company_id"], *c.get("aliases", [])]:
+            folded = normal(alias)
+            if folded and folded not in exact_folded and re.search(word_boundary.format(re.escape(folded)),
+                                                                  folded_question):
+                names.setdefault(c["company_id"], set()).add(alias)
+        for alias in exact:
+            if re.search(word_boundary.format(re.escape(alias)), question):
                 names.setdefault(c["company_id"], set()).add(alias)
     for aliases in names.values():
         for alias in aliases:
@@ -194,7 +203,11 @@ def ask(store, question, *, context=None, comparison=None, drafter=None):
                              "text": f"{METRICS[metric]['label']} at {names[company]} {movement} over the selected fiscal years.",
                              "evidence_ids": change["evidence_ids"]}
         if "operating_cash_flow" in metrics:
-            gaps.append("The operating-driver excerpts explain FY2025 versus FY2024. The filings captured here do not explain the entire FY2023–FY2025 change.")
+            if narratives:
+                gaps.append("The operating-driver excerpts explain FY2025 versus FY2024. "
+                            "The filings captured here do not explain the entire FY2023–FY2025 change.")
+            else:
+                gaps.append("No operating-driver excerpts are captured for the selected companies in this snapshot.")
         if drafter.configured and approved:
             budget.next_round()
             try:
@@ -208,6 +221,8 @@ def ask(store, question, *, context=None, comparison=None, drafter=None):
                 gaps.append("Model drafting was unavailable. Verified filing excerpts remain available.")
         elif drafter.configured:
             draft_status = {"state": "unavailable", "message": "No verified statements were available to draft."}
+        else:
+            proposed = list(approved.values())
         claims, publication_gaps = publish_claims(graph, proposed, approved, scope=set(evidence), snapshot=version)
         if not claims:
             claims, _ = publish_claims(graph, [approved[ref] for ref in narratives],

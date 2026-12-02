@@ -299,3 +299,99 @@ Codex run: `/home/hatch/.local/bin/codex exec -m gpt-6.2-sol
   `relate-neo4j-hackathon` recommended (runbook now lists both); no
   rule change since the Nov 27 update. No code change. Nothing
   committed.
+
+## 2026-12-02 — R3 Round A: EDGAR ingestion code (Codex gpt-6.2-sol high)
+
+- Added SEC and Wikipedia cache support, annual XBRL selection with amendment
+  provenance, and the `linktrace ingest` command. Ingestion reuses the curated
+  seed writers and preserves their checkpoint behavior. The expanded snapshot
+  includes sector and peer links, XBRL evidence, and finance derivations.
+- All 11 new offline tests passed, including the four exact HD and LOW CAGR
+  strings. Of the 26 tests discovered, 25 passed when run apart from
+  `test_r1_web_transport`. The full run stalled in Starlette TestClient startup.
+  A diagnostic run timed out at that test, and an isolated asyncio wakeup
+  socket send returned `PermissionError: [Errno 1] Operation not permitted`.
+- CLI help and a temporary offline CLI import passed. A synthetic 502-company
+  store returned all 1,004 financial series and built all expected derivation
+  links. The checked-in Relate store and seed inputs were left intact.
+- No live EDGAR requests were made. S&P 500 coverage figures are pending the
+  coordinator's bulk run.
+
+### R3 Fix Round A1
+
+- EDGAR selects the concept with the latest annual period end and records each
+  candidate's latest end and period count. ExxonMobil's contract revenue ends
+  in 2021 while `Revenues` reaches 2025. On a tie, `Revenues` takes precedence
+  and provides Berkshire Hathaway's 2025 headline revenue.
+- Comparison evidence walks use the evidence fiscal year. The FY2021–FY2025
+  comparison publishes a verified Home Depot revenue direction claim without
+  a drafting key, citing FY2021 evidence reported in a later 10-K.
+- All 16 EDGAR tests passed. The full 31-test run timed out. An isolated run
+  reproduced the `test_r1_web_transport` stall in Starlette TestClient startup,
+  and the other 30 tests passed.
+
+### R3 Fix Round A2
+
+- Fixed the Wikipedia cell split defect found in the coordinator's live run and scoped duplicate fiscal-label reasons to the selected years.
+- All 20 EDGAR tests passed with `PYTHONPATH=src`. The full run and isolated `test_r1_web_transport` timed out, and the other 34 tests passed.
+
+### R3 Fix Round A3
+
+- Fiscal labels use FY evidence across candidate concepts. Dollar Tree's original cash-flow filings supply the labels for periods later reported under the continuing-operations concept.
+- Secondary concepts can fill gaps in the five-year window when all overlapping selected values agree. Comcast revenue and Disney operating cash flow each have older periods under a secondary concept with matching overlaps.
+- Added `RevenuesNetOfInterestExpense`, the concept Goldman Sachs uses for total net revenues.
+- Added the ExxonMobil CIK override. The successor keeps CIK 2115436, and the predecessor's Form 10-K history and filing URLs use CIK 34088. The manifest records the override and its provenance.
+- All 27 EDGAR and ingest tests passed with `PYTHONPATH=src`, including the HD/LOW CAGR regression. The full suite and isolated `test_r1_web_transport` timed out in the sandbox. The other 41 tests passed.
+
+### R3 Fix Round A4
+
+- The coordinator's real-payload verification found a one-year fiscal label shift for Home Depot, Lowe's, and Dollar Tree. Fiscal labels start with the minimum `fy` across all candidate concepts. When the same filing provides that minimum for both an older January or February comparative and the following focus period, the ordering pass can move the comparative back one year and preserve the focus label.
+- Cached SEC payloads confirmed FY2021–FY2025 for Home Depot and Lowe's, including Home Depot's three seed revenue values. Walmart retained FY2026. Dollar Tree's operating cash flow covered FY2022–FY2025 with partial 4/5 coverage and no fills.
+- The operating cash flow gap describes the FY2025 versus FY2024 excerpts only when the answer retrieves narrative evidence. Other operating cash flow answers report that the snapshot has no operating-driver excerpts for the selected companies.
+- All 30 EDGAR and ingest tests passed with `PYTHONPATH=src`. The full suite and isolated `test_r1_web_transport` timed out during the sandbox web transport startup. The other 44 tests passed. No network requests were made.
+
+### R3 Fix Round A5
+
+- The coordinator found that Domino's fiscal-year-end change shifted older comparative revenue into the wrong fiscal years. Annual entries now group by period end, and fiscal labels walk backward from the latest clamped FY. The cached Domino's filings map to FY2021–FY2025.
+- Gaps longer than 430 days can leave a missing fiscal label. Merck-style gaps therefore produce partial coverage in the consecutive five-year window when secondary-concept overlap values differ.
+- All 33 EDGAR and ingest tests passed with `PYTHONPATH=src`, and the 47 tests outside `test_r1_web_transport` passed. The full suite and the isolated web-transport test timed out in the sandbox. The HD/LOW FY2023–FY2025 CAGR regression matched all four expected values using cached filings. No network requests were made.
+
+### R3 Fix Round A6
+
+- EDGAR ranks concepts by the number of fiscal labels in the metric's shared window, then by latest period end and concept preference. The selection metadata records each candidate's in-window count and marks the primary. Fills follow concept preference and require exact agreement for all overlaps within the window.
+- NetApp's contract revenue covers all five labels. Air Products' continuing-operations cash flow wins with four of five. The cached Air Products filings agree for FY2024 and FY2025, so the main concept fills FY2026. The Air Products regression fixture verifies four-of-five coverage when overlapping values differ. Cached Berkshire Hathaway, Comcast, Disney, and Microsoft filings also matched the expected concept choices and fills.
+- All 37 EDGAR and ingest tests passed with `PYTHONPATH=src`. The full suite and the isolated `test_r1_web_transport` timed out during Starlette TestClient startup. The other 51 tests passed, and all four HD/LOW FY2023–FY2025 CAGRs matched the cached-filing baseline. No network requests were made.
+- R3 Fix Round A7 made the A11 test snapshot-independent after the v2 store rebuild. All 52 tests passed against the shipped store with a temporary asyncio timer for the sandbox's blocked socket-pair wakeups.
+
+## R3 data-scale round
+
+The coordinator generated snapshot `sec-sp500-20261202-v2` on 2026-12-02. The bulk SEC EDGAR fetch took about nine minutes at no more than five requests per second for 500 payloads. The offline rebuild took about 47 seconds. The built store ships for offline use, and the raw cache is git-ignored. [Ingestion manifest](data/seed/INGESTION_MANIFEST.json)
+
+| Codex round | Change or incident |
+| --- | --- |
+| A | Implemented ingestion. The first attempt hit a read-only sandbox and used 70,102 tokens without changing files. The retry with `--sandbox workspace-write` succeeded. |
+| A1 | Added period recency to concept selection. |
+| A2 | Fixed the Wikipedia constituent table parser. |
+| A3 | Refined fiscal-label derivation and matching-overlap gap fills, added the Goldman Sachs revenue concept, and recorded the ExxonMobil CIK override. |
+| A4 | Restored the minimum fiscal-year label logic and scoped operating cash flow gap text to the evidence retrieved. |
+| A5 | Anchored fiscal labels to the annual period sequence. |
+| A6 | Ranked concepts first by completeness inside the coverage window. |
+| A7 | Made the A11 test independent of the shipped snapshot ID. |
+
+For 502 companies, the five-year window for revenue and operating cash flow yielded 478 full, 22 partial, and 2 missing. XBRL values matched all 12 overlapping curated cells. [Coverage and methodology](docs/COVERAGE.md)
+
+The store is 2.3 MB. It contains 502 `Company`, 1,501 `Filing`, 5,915 `Fact`, 4,954 `Evidence`, 13 `Topic` (11 GICS sectors and 2 curated), 2 `Person`, 2 `Event`, 2 `Metric`, and 1 `Snapshot` nodes. Relationship counts include 9,902 `CONTAINS`, 6,882 `SUPPORTS`, 1,934 `DERIVED_FROM`, 1,511 `FILES`, 1,474 `PEER_OF`, 509 `ABOUT`, and 12 `REVISION_OF`. The GICS sub-industry peer graph preserves the curated Home Depot–Lowe’s edge. [Store inspection](data/relate-store/STORE_README.md)
+
+The coordinator checked the values below against the 10-K HTML statements on 2026-12-02. All matched the statement captions. Values are in USD millions.
+
+| Issuer | Accession | Revenue | Operating cash flow |
+| --- | --- | ---: | ---: |
+| Home Depot | `0001628280-26-019436` | 164,683 | 16,325 |
+| Lowe’s | `0000060667-26-000029` | 86,286 | 9,864 |
+| Walmart FY2026 | `0000104169-26-000055` | 713,163 | 41,565 |
+| JPMorgan Chase | `0001628280-26-008131` | 182,447 | (147,782) |
+| Apple FY2026 | `0000320193-26-000026` | 478,834 | 145,097 |
+
+The Home Depot–Lowe’s FY2023–FY2025 CAGRs were byte-identical to v1. Home Depot revenue was 3.860152% and operating cash flow was −12.189661%. Lowe’s revenue was −0.05269% and operating cash flow was 10.081498%.
+
+All 52 tests passed after A7, and the credential scan was clean. Screenshots were re-captured on 2026-12-02. The facts screenshot was byte-identical, the evidence and graph screenshots were refreshed, and the graph now includes sector topics. [Screenshots](docs/screenshots/)

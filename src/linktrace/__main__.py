@@ -4,7 +4,9 @@ import argparse
 import json
 from pathlib import Path
 
-from .model import DEFAULT_SEED, DEFAULT_STORE, METRICS
+from .model import (
+    DEFAULT_EDGAR_CACHE, DEFAULT_INGEST_MANIFEST, DEFAULT_SEED, DEFAULT_STORE, EDGAR_SNAPSHOT_VERSION, METRICS,
+)
 
 
 def output(data):
@@ -57,6 +59,18 @@ def main():
 
     importer = base(commands, "seed")
     importer.add_argument("--source", default=DEFAULT_SEED)
+    edgar = base(commands, "ingest")
+    edgar.add_argument("--source", default=DEFAULT_SEED)
+    selection = edgar.add_mutually_exclusive_group(required=True)
+    selection.add_argument("--sp500", action="store_true")
+    selection.add_argument("--tickers")
+    selection.add_argument("--cik-list", type=Path)
+    edgar.add_argument("--years", type=int, default=5)
+    edgar.add_argument("--cache-dir", type=Path, default=DEFAULT_EDGAR_CACHE)
+    edgar.add_argument("--offline", action="store_true")
+    edgar.add_argument("--force", action="store_true")
+    edgar.add_argument("--snapshot", default=EDGAR_SNAPSHOT_VERSION)
+    edgar.add_argument("--manifest-out", type=Path, default=DEFAULT_INGEST_MANIFEST)
     graph_commands = commands.add_parser("graph").add_subparsers(dest="graph_command", required=True)
     base(graph_commands, "inspect")
     focus = base(graph_commands, "focus")
@@ -92,6 +106,19 @@ def main():
         if args.command == "seed":
             from .seed import seed
             output(seed(args.store, args.source))
+        elif args.command == "ingest":
+            from .ingest import ingest
+            summary = ingest(
+                args.store, seed_source=args.source, sp500=args.sp500, tickers=args.tickers,
+                cik_list=args.cik_list, years=args.years, cache_dir=args.cache_dir,
+                offline=args.offline, force=args.force, snapshot_version=args.snapshot,
+                manifest_out=args.manifest_out,
+            )
+            output({
+                "snapshot_version": summary["snapshot_version"],
+                "coverage": {key: summary["coverage"][key] for key in ("full", "partial", "missing")},
+                "nodes": summary["nodes"], "relationships": summary["relationships"],
+            })
         elif args.command in {"ask", "compare"}:
             from .research import ask
             if args.command == "compare":

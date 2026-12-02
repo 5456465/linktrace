@@ -1,0 +1,43 @@
+Introductory text
+{| class="wikitable sortable" id="constituents"
+! Symbol !! Security !! GICS Sector !! GICS Sub-Industry !! HQ !! Date added !! CIK !! Founded
+|-
+|| {{NyseSymbol|BRK.B}}
+|| [[Berkshire Hathaway|Berkshire Hathaway (Class B)]]
+|| Financials
+|| Multi-Sector Holdings
+|| Omaha
+|| 2010-02-16
+|| 0001067983
+|| 1839
+|-
+|| {{NasdaqSymbol|ACME}}
+|| [[Acme Corporation|Acme Corp]]<ref name="acme">Acme citation</ref>
+|| Industrials
+|| [[Machinery]] {{citation needed}}
+|| <span>New York</span>
+|| 2025-10-01
+|| 0000000001
+|| 1990
+|-
+|| {{NyseSymbol|HD}}
+|| [[The Home Depot|Home Depot (The)]]
+|| Consumer Discretionary
+|| Home Improvement Retail
+|| Atlanta
+|| 1988-03-31
+|| 0000354950
+|| 1978
+|-
+|| {{NyseSymbol|EME}}
+|| [[Emcor]]|| Industrials
+|| Construction & Engineering
+|| Norwalk
+|| 2025-03-24
+|| 0000105634
+|| 1994
+|}
+{| class="wikitable" id="changes"
+|-
+| {{NyseSymbol|ZZZZ}} || Not a constituent
+|}

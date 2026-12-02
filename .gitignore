@@ -23,3 +23,4 @@ build/
 # Relate uses its lock markers and WAL segment to recognize copied stores
 !data/relate-store/wal/*.log
 **/.cypherlite.writer
+data/edgar-cache/

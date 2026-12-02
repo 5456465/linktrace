@@ -1,0 +1,8 @@
+{
+  "fields": ["cik", "name", "ticker", "exchange"],
+  "data": [
+    [1067983, "BERKSHIRE HATHAWAY INC", "BRK-B", "NYSE"],
+    [111, "ACME CORP", "ACME", "NYSE"],
+    [354950, "HOME DEPOT, INC.", "HD", "NYSE"]
+  ]
+}

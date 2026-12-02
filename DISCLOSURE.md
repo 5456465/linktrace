@@ -6,6 +6,12 @@ The November 28, 2026 build reused the design experience recorded in the HMT IRI
 
 Contest-period work includes the Relate spike, filing selection and capture, directory graph, vector and lexical retrieval, finance and publishing logic, CLI, web interface, persistent report jobs, MCP adapter, tests, and documentation. The filing data comes from SEC EDGAR. Only public financial facts, official professional roles, and original paraphrases of disclosures are displayed. [Data provenance and display basis](data/seed/SOURCE_MANIFEST.md)
 
+## Data provenance
+
+For snapshot `sec-sp500-20261202-v2`, the constituent list was retrieved on 2026-12-02 from Wikipedia’s “List of S&P 500 companies” via the MediaWiki API wikitext endpoint and cross-checked against SEC `company_tickers_exchange.json`. The cross-check covered 502 unique symbols and 499 unique CIKs, including three dual-class pairs. It found zero CIK mismatches and two exchange mismatches. LinkTrace uses the Wikipedia NYSE listing for GM and HLT, which the SEC file lists as NASDAQ. Index membership changes over time. The manifest records SHA-256 hashes for both inputs, with prefixes `981e7cc9` for Wikipedia and `65ceceee` for the SEC file. [Ingestion manifest](data/seed/INGESTION_MANIFEST.json)
+
+Tier 1 financial values come from SEC EDGAR’s XBRL company-facts API. The ingestion manifest records SHA-256 for each of the 500 fetched payloads, covering the 499 constituent CIKs and one predecessor. ExxonMobil retains successor CIK 2115436 in the company node and uses predecessor CIK 34088 for facts and filing URLs because the successor has no Form 10-K history. The raw `data/edgar-cache/` is git-ignored and excluded from the shipment. Tier 2 preserves the curated Home Depot and Lowe’s excerpts and their original filing and capture hashes. [CIK override](data/seed/CIK_OVERRIDES.json) · [Source manifest](data/seed/SOURCE_MANIFEST.md)
+
 ## Product and third-party tools
 
 | Tool | Use | License |

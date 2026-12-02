@@ -8,18 +8,26 @@ from linktrace.publisher import publish_claims
 class PublisherAcceptance(unittest.TestCase):
     def test_a11_rejects_inaccessible_out_of_scope_and_unsupported_numbers(self):
         evidence_id = "E-hd-2025-revenue-2025"
-        canonical = dict(claim_id="verified", kind="fact", evidence_ids=[evidence_id],
-                         text="Home Depot FY2025 net sales were USD 164683 million.",
-                         numeric_facts={"sec-hd-low-20261128-v1/NYSE:HD/2025/revenue": "164683"})
-        missing_fact = {**canonical, "claim_id": "missing_fact", "text": "Net sales were 99.",
-                        "numeric_facts": {"missing-fact": "99"}}
-        inaccessible = {**canonical, "evidence_ids": ["E-does-not-exist"]}
-        out_of_scope = {**canonical, "text": "A different retailer is going out of business."}
         with Graph(DEFAULT_STORE) as graph:
+            snapshot = graph.snapshot()["snapshot_version"]
+            (fact,) = graph.query(
+                "MATCH (:Company {company_id: 'NYSE:HD'})-[:FILES]->(:Filing)-[:CONTAINS]->"
+                "(f:Fact {company_id: 'NYSE:HD', fiscal_period: 2025, "
+                "metric_id: 'revenue', snapshot_version: $snapshot}) "
+                "RETURN f.fact_id AS fact_id LIMIT 2",
+                snapshot=snapshot,
+            )
+            canonical = dict(claim_id="verified", kind="fact", evidence_ids=[evidence_id],
+                             text="Home Depot FY2025 net sales were USD 164683 million.",
+                             numeric_facts={fact["fact_id"]: "164683"})
+            missing_fact = {**canonical, "claim_id": "missing_fact", "text": "Net sales were 99.",
+                            "numeric_facts": {"missing-fact": "99"}}
+            inaccessible = {**canonical, "evidence_ids": ["E-does-not-exist"]}
+            out_of_scope = {**canonical, "text": "A different retailer is going out of business."}
             verified, gaps = publish_claims(
                 graph, [inaccessible, out_of_scope, missing_fact, canonical],
                 {"verified": canonical, "missing_fact": missing_fact}, scope={evidence_id},
-                snapshot="sec-hd-low-20261128-v1",
+                snapshot=snapshot,
             )
         self.assertEqual(verified, [canonical])
         self.assertEqual(len(gaps), 3)

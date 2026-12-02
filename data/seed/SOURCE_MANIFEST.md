@@ -1,5 +1,11 @@
 # Source manifest
 
+## Tier 1 XBRL snapshot
+
+Snapshot `sec-sp500-20261202-v2` records constituent provenance, source and SEC company-facts payload hashes, and per-company coverage. The CIK override links ExxonMobil’s successor registrant to its predecessor’s filing history. [Ingestion manifest](INGESTION_MANIFEST.json) · [CIK overrides](CIK_OVERRIDES.json) · [Coverage and methodology](../../docs/COVERAGE.md)
+
+## Tier 2 curated excerpts
+
 Snapshot `sec-hd-low-20261128-v1`. Home Depot (NYSE: HD) and Lowe’s (NYSE: LOW) are listed home-improvement retailers with English SEC annual filings and consolidated USD financials.
 
 | Original SEC filing | Filed | Captured (UTC date) | Local evidence capture | Capture SHA-256 | Original file SHA-256 |

@@ -6,13 +6,14 @@ import json
 from decimal import Decimal, InvalidOperation
 from pathlib import Path
 
-from .finance import GROWTH_FORMULA_VERSION, derived_id, query_company_financials
+from .finance import GROWTH_FORMULA_VERSION, derived_facts, query_company_financials
 from .graph import Graph
 from .model import METRICS
 from .text_index import EMBEDDING_DIMENSIONS, embedding
 
 
-def seed(store, source, *, after_stage=None):
+def load_seed(source):
+    """Parse and validate the seed without opening a graph store."""
     source = Path(source)
     seed_files = [source / "companies.json", source / "facts.csv", *sorted((source / "excerpts").glob("*.json"))]
     digest = hashlib.sha256()
@@ -73,52 +74,80 @@ def seed(store, source, *, after_stage=None):
     if cells != expected or len(evidence) != len(excerpts):
         raise ValueError("Seed coverage or evidence identities do not match the manifest")
 
-    def identities(g):
-        for label, items in [
-            ("Company", companies.values()), ("Filing", filings.values()),
-            ("Person", spec.get("people", [])), ("Event", spec.get("events", [])),
-            ("Topic", spec.get("topics", [])),
-        ]:
-            for item in items:
-                g.node(label, item)
-        for key in spec["metrics"]:
-            g.node("Metric", {"metric_id": key, "unit": "million",
-                              "formula_version": "reported-1", **METRICS[key]})
-        for filing in filings.values():
-            key = filing["filing_id"]
-            g.edge("FILES", "Company", filing["company_id"], "Filing", key)
-            if filing.get("revision_of"):
-                g.edge("REVISION_OF", "Filing", key, "Filing", filing["revision_of"])
-        for edge in spec.get("edges", []):
-            g.edge(*edge)
+    return {
+        "spec": spec, "companies": companies, "filings": filings, "facts": facts,
+        "excerpts": excerpts, "evidence": evidence, "fingerprint": fingerprint, "version": version,
+    }
 
-    def evidence_nodes(g):
-        for item in excerpts:
-            filing = filings[item["filing_id"]]
-            content = item["excerpt"]
-            props = {
-                "canonical_url": filing["source_url"], "publication": filing["publication"],
-                "captured_at": filing["captured_at"], "locator": "document",
-                **item, "content_hash": hashlib.sha256(content.encode()).hexdigest(),
-                "embedding": embedding(content),
-            }
-            g.node("Evidence", props)
-            g.edge("CONTAINS", "Filing", item["filing_id"], "Evidence", item["evidence_id"])
-            for topic in item.get("topic_ids", []):
-                g.edge("ABOUT", "Evidence", item["evidence_id"], "Topic", topic)
 
-    def fact_nodes(g):
-        for row in facts:
-            key = f'{version}/{row["company_id"]}/{row["fiscal_period"]}/{row["metric_id"]}'
-            refs = [row["evidence_id"]] if row["status"] == "ok" else []
-            fact = {k: v for k, v in row.items() if k != "evidence_id"}
-            g.node("Fact", {**fact, "fact_id": key, "snapshot_version": version,
-                            "formula_version": "reported-1", "evidence_ids": refs})
-            g.edge("CONTAINS", "Filing", row["filing_id"], "Fact", key)
-            for ref in refs:
-                g.edge("SUPPORTS", "Evidence", ref, "Fact", key)
+def write_seed_identities(g, loaded):
+    spec, companies, filings = (loaded[key] for key in ("spec", "companies", "filings"))
+    for label, items in [
+        ("Company", companies.values()), ("Filing", filings.values()),
+        ("Person", spec.get("people", [])), ("Event", spec.get("events", [])),
+        ("Topic", spec.get("topics", [])),
+    ]:
+        for item in items:
+            g.node(label, item)
+    for key in spec["metrics"]:
+        g.node("Metric", {"metric_id": key, "unit": "million",
+                          "formula_version": "reported-1", **METRICS[key]})
+    for filing in filings.values():
+        key = filing["filing_id"]
+        g.edge("FILES", "Company", filing["company_id"], "Filing", key)
+        if filing.get("revision_of"):
+            g.edge("REVISION_OF", "Filing", key, "Filing", filing["revision_of"])
+    for edge in spec.get("edges", []):
+        g.edge(*edge)
 
-    stages = [("identities", identities), ("evidence", evidence_nodes), ("facts", fact_nodes)]
+
+def write_seed_evidence(g, loaded):
+    excerpts, filings = loaded["excerpts"], loaded["filings"]
+    for item in excerpts:
+        filing = filings[item["filing_id"]]
+        content = item["excerpt"]
+        props = {
+            "canonical_url": filing["source_url"], "publication": filing["publication"],
+            "captured_at": filing["captured_at"], "locator": "document",
+            **item, "content_hash": hashlib.sha256(content.encode()).hexdigest(),
+            "embedding": embedding(content),
+        }
+        g.node("Evidence", props)
+        g.edge("CONTAINS", "Filing", item["filing_id"], "Evidence", item["evidence_id"])
+        for topic in item.get("topic_ids", []):
+            g.edge("ABOUT", "Evidence", item["evidence_id"], "Topic", topic)
+
+
+def write_seed_facts(g, loaded, version):
+    for row in loaded["facts"]:
+        key = f'{version}/{row["company_id"]}/{row["fiscal_period"]}/{row["metric_id"]}'
+        refs = [row["evidence_id"]] if row["status"] == "ok" else []
+        fact = {k: v for k, v in row.items() if k != "evidence_id"}
+        g.node("Fact", {**fact, "fact_id": key, "snapshot_version": version,
+                        "formula_version": "reported-1", "evidence_ids": refs})
+        g.edge("CONTAINS", "Filing", row["filing_id"], "Fact", key)
+        for ref in refs:
+            g.edge("SUPPORTS", "Evidence", ref, "Fact", key)
+
+
+def create_evidence_index(graph):
+    graph.write(
+        "CREATE VECTOR INDEX evidence_embeddings IF NOT EXISTS "
+        "FOR (e:Evidence) ON (e.embedding) OPTIONS {indexConfig: "
+        f"{{`vector.dimensions`: {EMBEDDING_DIMENSIONS}, `vector.similarity_function`: 'cosine'}}}}"
+    )
+
+
+def seed(store, source, *, after_stage=None):
+    loaded = load_seed(source)
+    spec, companies, facts = (loaded[key] for key in ("spec", "companies", "facts"))
+    version, fingerprint = loaded["version"], loaded["fingerprint"]
+    coverage_years = spec.get("coverage_years", spec["years"])
+    stages = [
+        ("identities", lambda graph: write_seed_identities(graph, loaded)),
+        ("evidence", lambda graph: write_seed_evidence(graph, loaded)),
+        ("facts", lambda graph: write_seed_facts(graph, loaded, version)),
+    ]
     with Graph(store, read_only=False) as graph:
         state = graph.snapshot(complete=False)
         if state and (state["snapshot_version"], state["fingerprint"]) != (version, fingerprint):
@@ -140,11 +169,7 @@ def seed(store, source, *, after_stage=None):
             if after_stage:
                 after_stage(name)
         if finished != "complete":
-            graph.write(
-                "CREATE VECTOR INDEX evidence_embeddings IF NOT EXISTS "
-                "FOR (e:Evidence) ON (e.embedding) OPTIONS {indexConfig: "
-                f"{{`vector.dimensions`: {EMBEDDING_DIMENSIONS}, `vector.similarity_function`: 'cosine'}}}}"
-            )
+            create_evidence_index(graph)
         if finished != "complete" or graph.snapshot().get("derivations_version") != GROWTH_FORMULA_VERSION:
             with graph.transaction():
                 graph.write(
@@ -152,20 +177,13 @@ def seed(store, source, *, after_stage=None):
                     version=version,
                 )
                 totals = query_company_financials(graph, list(companies), spec["years"], spec["metrics"])
-                for series in totals["series"]:
-                    for change in series["changes"].values():
-                        if change["status"] != "ok":
-                            continue
-                        key = derived_id(version, series["company_id"], series["metric_id"],
-                                         spec["years"], change["kind"])
-                        props = {k: v for k, v in change.items() if k != "inputs"}
-                        graph.node("Fact", {**props, "fact_id": key, "snapshot_version": version,
-                                            "fiscal_period": spec["years"][-1], "company_id": series["company_id"],
-                                            "metric_id": series["metric_id"], "start_year": spec["years"][0]})
-                        for row in change["inputs"]:
-                            graph.edge("DERIVED_FROM", "Fact", key, "Fact", row["fact_id"])
-                        for ref in change["evidence_ids"]:
-                            graph.edge("SUPPORTS", "Evidence", ref, "Fact", key)
+                for props, inputs in derived_facts(totals, version, spec["years"]):
+                    key = props["fact_id"]
+                    graph.node("Fact", props)
+                    for row in inputs:
+                        graph.edge("DERIVED_FROM", "Fact", key, "Fact", row["fact_id"])
+                    for ref in props["evidence_ids"]:
+                        graph.edge("SUPPORTS", "Evidence", ref, "Fact", key)
                 graph.write("MATCH (s:Snapshot) SET s.derivations_version = $version",
                             version=GROWTH_FORMULA_VERSION)
         coverage = {

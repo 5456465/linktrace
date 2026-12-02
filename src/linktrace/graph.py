@@ -81,7 +81,7 @@ class Graph:
             "nodes": {r["type"]: r["total"] for r in nodes},
             "relationships": {r["type"]: r["total"] for r in edges},
             "companies": self.query(
-                "MATCH (c:Company) RETURN c.company_id AS company_id, c.name AS name ORDER BY name LIMIT 100"
+                "MATCH (c:Company) RETURN c.company_id AS company_id, c.name AS name ORDER BY name LIMIT 1000"
             ),
         }
 

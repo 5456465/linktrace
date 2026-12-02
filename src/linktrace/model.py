@@ -31,3 +31,7 @@ METRICS = {
 }
 DEFAULT_STORE = "data/relate-store"
 DEFAULT_SEED = "data/seed"
+DEFAULT_EDGAR_CACHE = "data/edgar-cache"
+DEFAULT_CIK_OVERRIDES = "data/seed/CIK_OVERRIDES.json"
+DEFAULT_INGEST_MANIFEST = "data/seed/INGESTION_MANIFEST.json"
+EDGAR_SNAPSHOT_VERSION = "sec-sp500-20261202-v2"

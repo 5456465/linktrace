@@ -1,10 +1,10 @@
 # LinkTrace
 
-LinkTrace compares two listed companies and lets an analyst trace each reported value through **Company → Filing → Fact → Evidence**. Peer, executive, event, and topic paths connect related disclosures. Open a number to see its source row, follow a named person to another filing, and turn a follow-up into a cited Markdown report.
+LinkTrace compares companies across a 502-constituent S&P 500 snapshot and lets an analyst trace each reported value through **Company → Filing → Fact → Evidence**. Peer, executive, event, and topic paths connect related disclosures. The Home Depot and Lowe’s walkthrough shows how to open a financial statement row, follow a named person to another filing, and turn a follow-up into a cited Markdown report.
 
 ## Quick start
 
-Use Python **3.12** on Linux and run these commands from the repository root. The no-key comparison, graph inspection, evidence, reports, and MCP tools need only the embedded Relate package.
+Use Python **3.12** on Linux and run these commands from the repository root. The Relate store ships built. Once the embedded Relate package is installed, comparison, graph inspection, evidence, reports, and MCP tools work offline without an API key.
 
 ```bash
 export PATH="$HOME/.local/bin:$PATH"
@@ -14,7 +14,6 @@ export PYTHONPATH="$PWD/src"
 python -m pip install 'relate-db==1.4.0'
 unset LINKTRACE_LLM_API_KEY
 
-python -m linktrace seed --store data/relate-store
 python -m linktrace graph inspect
 python -m linktrace compare --companies "Home Depot" "Lowe's" --years 2023 2025
 python -m linktrace evidence E-hd-2025-revenue-2025
@@ -22,6 +21,12 @@ python -m unittest discover -s tests -q
 ```
 
 The first results are consolidated USD millions from the original SEC filings. Each clickable value in the web UI resolves to the same evidence the CLI prints.
+
+For a comparison using XBRL evidence, run Walmart against Target. Revenue CAGR from FY2022 through FY2025 is 5.939147% for Walmart and −1.343733% for Target.
+
+```bash
+python -m linktrace compare --companies Walmart Target --years 2022 2025
+```
 
 ## Research walkthrough
 
@@ -68,17 +73,20 @@ The Responses API can classify intent and metric requests, and draft by selectin
 
 ## Why Relate
 
-The graph encodes who filed a disclosure, which filing contained a fact, which evidence supports it, and which inputs produced a growth calculation. Cypher retrieves those connections as named paths, including Home Depot’s participation in the GMS acquisition and the excerpt that documents it. Relate’s vector index ranks excerpts alongside lexical matching. Only evidence reached by the requested walk enters the app’s ranking or evidence cards. The vectors are local hashed token features.
+The graph encodes who filed a disclosure, which filing contained a fact, which evidence supports it, and which inputs produced a growth calculation. Cypher retrieves those connections as named paths, including Home Depot’s participation in the GMS acquisition and the excerpt that documents it. Across the snapshot, `ABOUT` connects companies to GICS sector topics, `PEER_OF` supports traversal within GICS sub-industries, and `REVISION_OF` connects amended filings to the originals in restatement chains. Relate’s vector index ranks excerpts alongside lexical matching. Only evidence reached by the requested walk enters the app’s ranking or evidence cards. The vectors are local hashed token features.
 
 Relate **v1.4.0** writes a native **directory store** at `data/relate-store/`. This layout persists graph snapshots, relationships, and index metadata, and judges can inspect it directly using the v1.4.0 Relate CLI. Setup of that optional CLI is documented in the verified spike. [Store inspection](data/relate-store/STORE_README.md) · [Relate spike](docs/SPIKE.md)
 
 ## Snapshot coverage
 
-| Companies | Fiscal years | Metrics | Captured | Missing |
-| --- | --- | --- | --- | --- |
-| Home Depot (NYSE: HD), Lowe’s (NYSE: LOW) | FY2023 through FY2025 | Revenue and operating cash flow | 2026-11-28 UTC | 0 of 12 cells |
+Snapshot `sec-sp500-20261202-v2` captures 502 S&P 500 constituents as of 2026-12-02. It covers revenue and operating cash flow for five consecutive fiscal years ending at each company’s latest label. Both metrics have full coverage at 478 companies, partial coverage at 22, and no coverage at 2. Comparisons use issuer fiscal-year labels, so two companies with the same label can have different period end dates. [Coverage and methodology](docs/COVERAGE.md) · [Ingestion manifest](data/seed/INGESTION_MANIFEST.json)
 
-The consolidated statements in the FY2025 Forms 10-K supply all three periods. Revenue uses reported consolidated net sales. The source commentary explains FY2025 against FY2024, and the answer labels that scope. The older Home Depot 8-K supports the executive connection to Lowe’s. The manifest gives original filing URLs, SHA-256 hashes for originals and local captures, display basis, fiscal cutoffs, and evidence gaps. [Source manifest](data/seed/SOURCE_MANIFEST.md)
+- **Tier 1** uses SEC EDGAR XBRL company facts. Each citation gives the concept, value, period, form, filing date, accession, and EDGAR filing link.
+- **Tier 2** preserves the curated Home Depot and Lowe’s filing excerpts, including financial statements, MD&A on operating cash flow, and the Home Depot 2014 Form 8-K that supports the executive connection to Lowe’s. [Source manifest](data/seed/SOURCE_MANIFEST.md)
+
+### Rebuild the data
+
+Run `python -m linktrace ingest --sp500` with a contact User-Agent in `LINKTRACE_EDGAR_UA` to fetch the public source data over the network. Ingest uses `data/edgar-cache/` by default, with `--cache-dir` available for a different location. Add `--offline` to rebuild from a populated cache. The raw cache is excluded from the shipment. Use separate `--store` and `--manifest-out` destinations to keep the shipped snapshot available. [Rebuild commands](docs/COVERAGE.md#rebuild-the-data)
 
 For MCP, have a stdio client launch the activated environment’s Python executable with arguments `-m linktrace mcp --store /absolute/path/to/data/relate-store` and `PYTHONPATH` set to the repository’s absolute `src` path. The adapter exposes company resolution, finance, named traversal, scoped search, and evidence inspection.
 

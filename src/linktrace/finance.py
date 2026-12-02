@@ -6,9 +6,9 @@ GROWTH_FORMULA_VERSION = "growth-1"
 REPORTED_FACTS = """
 MATCH (c:Company)-[:FILES]->(filing:Filing)-[:CONTAINS]->(f:Fact)
 WHERE c.company_id IN $company_ids AND f.fiscal_period IN $years
-  AND f.metric_id IN $metrics AND f.snapshot_version = $snapshot
+  AND f.metric_id IN $metrics AND f.snapshot_version = $snapshot AND f.company_id = c.company_id
 RETURN properties(f) AS fact
-ORDER BY f.company_id, f.metric_id, f.fiscal_period LIMIT 100
+ORDER BY f.company_id, f.metric_id, f.fiscal_period LIMIT 10000
 """.strip()
 
 
@@ -95,6 +95,20 @@ def query_company_financials(graph, company_ids, years, metrics, snapshot_versio
 
 def derived_id(snapshot, company, metric, years, method):
     return f"{snapshot}/{company}/{years[0]}-{years[1]}/{metric}/{method}"
+
+
+def derived_facts(financials, snapshot, years):
+    for series in financials["series"]:
+        company, metric = series["company_id"], series["metric_id"]
+        for change in series["changes"].values():
+            if change["status"] != "ok":
+                continue
+            props = {key: value for key, value in change.items() if key != "inputs"}
+            yield {
+                **props, "fact_id": derived_id(snapshot, company, metric, years, change["kind"]),
+                "snapshot_version": snapshot, "fiscal_period": years[-1],
+                "company_id": company, "metric_id": metric, "start_year": years[0],
+            }, change["inputs"]
 
 
 def screen(financials, metric, *, minimum_cagr=None, page=1, per_page=10):
