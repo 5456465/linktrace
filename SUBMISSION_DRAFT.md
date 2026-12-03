@@ -18,7 +18,7 @@ Relate links companies to filings, filings to their reported facts and excerpts,
 
 LinkTrace uses Relate’s Python embedding, persistent directory storage, Cypher, vector index, hybrid retrieval, and CLI inspection. Python computes financial values with decimals. FastAPI and Uvicorn serve the web UI. SQLite persists report jobs. A thin MCP stdio adapter exposes the same research tools.
 
-OpenAI Codex from the GPT-6 family assisted with source research, implementation, testing, and documentation. The app uses the OpenAI Python SDK with only **`gpt-5.4-mini-2026-03-17`** for typed intent parsing and conclusion assembly. Enter a judge-supplied key via **`LINKTRACE_LLM_API_KEY`**. Deterministic research, evidence inspection, and cited reporting work without the key.
+OpenAI Codex from the GPT-6 family assisted with source research, implementation, testing, and documentation. The app uses the OpenAI Python SDK for typed intent parsing and conclusion assembly, with OpenAI **`gpt-5.4-mini-2026-03-17`** as the default and the API key supplied via **`LINKTRACE_LLM_API_KEY`**, plus optional OpenAI-compatible endpoint and model overrides via **`LINKTRACE_LLM_BASE_URL`** and **`LINKTRACE_LLM_MODEL`**. Enter a judge-supplied key via **`LINKTRACE_LLM_API_KEY`**. Deterministic research, evidence inspection, and cited reporting work without the key.
 
 LinkTrace is a new contest-period project. IRIS contributed design contracts and fixture scenarios. All application code was implemented for LinkTrace. The packaged store ships built for offline judging. [Full disclosure and licenses](DISCLOSURE.md) · [Source manifest](data/seed/SOURCE_MANIFEST.md)
 

@@ -395,3 +395,13 @@ The coordinator checked the values below against the 10-K HTML statements on 202
 The Home Depot–Lowe’s FY2023–FY2025 CAGRs were byte-identical to v1. Home Depot revenue was 3.860152% and operating cash flow was −12.189661%. Lowe’s revenue was −0.05269% and operating cash flow was 10.081498%.
 
 All 52 tests passed after A7, and the credential scan was clean. Screenshots were re-captured on 2026-12-02. The facts screenshot was byte-identical, the evidence and graph screenshots were refreshed, and the graph now includes sector topics. [Screenshots](docs/screenshots/)
+
+## R4 — Optional LLM endpoint overrides (2026-12-03)
+
+- Added `LINKTRACE_LLM_BASE_URL` and `LINKTRACE_LLM_MODEL` with call-time defaults, mocked SDK tests, and updated README and submission documentation.
+- The entrant has no OpenAI API key, and `api.openai.com` is unreachable from the entrant’s network. The entrant chose OpenRouter on 2026-12-03 for live verification and recording and runs `baidu/ernie-5.5-flash-preview:free` without purchasing credits, with `nvidia/nemotron-3.5-super-vl:free` as the backup. Judges can still use `LINKTRACE_LLM_API_KEY` with the default OpenAI endpoint and pinned model.
+- Sandbox verification with `PYTHONPATH="$PWD/src"`: all 4 tests in `tests.test_llm_env` passed (exit 0). The initial invocation reported 1 import error (exit 1) because the source directory was missing from `PYTHONPATH`. The coordinator completed verification outside the sandbox on 2026-12-03.
+  - The full suite passed all 57 tests (53 existing and 4 new, exit 0).
+  - The credential scan `./scripts/pre-commit --worktree` exited 0.
+  - The HD/LOW FY2023–FY2025 compare CAGRs remained 3.860152 / −12.189661 / −0.05269 / 10.081498.
+  - Dummy-key probes returned `Model request unavailable (...)` gracefully, with facts intact and no key leakage. The OpenRouter endpoint returned an authentication error with a dummy key, and an unroutable override endpoint yielded a connection error, confirming the override wiring end to end.

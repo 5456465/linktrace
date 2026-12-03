@@ -3,6 +3,7 @@
 import json
 import os
 
+BASE_URL = "https://api.openai.com/v1"
 MODEL = "gpt-5.4-mini-2026-03-17"
 KEY_VARIABLE = "LINKTRACE_LLM_API_KEY"
 NEEDS_KEY = "Drafting needs a key — see README."
@@ -20,10 +21,12 @@ class Drafter:
     def _json(self, name, properties, instructions, payload, timeout):
         try:
             from openai import OpenAI
-            with OpenAI(api_key=os.environ[KEY_VARIABLE], base_url="https://api.openai.com/v1",
+            base_url = os.environ.get("LINKTRACE_LLM_BASE_URL", "").strip() or BASE_URL
+            model = os.environ.get("LINKTRACE_LLM_MODEL", "").strip() or MODEL
+            with OpenAI(api_key=os.environ[KEY_VARIABLE], base_url=base_url,
                         timeout=timeout, max_retries=0) as client:
                 response = client.responses.create(
-                    model=MODEL, instructions=instructions, input=json.dumps(payload, ensure_ascii=False),
+                    model=model, instructions=instructions, input=json.dumps(payload, ensure_ascii=False),
                     store=False, max_output_tokens=850, reasoning={"effort": "none"},
                     text={"format": {
                         "type": "json_schema", "name": name, "strict": True,

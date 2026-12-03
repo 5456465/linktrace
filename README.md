@@ -59,7 +59,9 @@ python -m linktrace serve
 
 Open [http://127.0.0.1:8765](http://127.0.0.1:8765). The canonical question is prefilled. Run it, select a value to inspect its filing, then open **Marvin R. Ellison** in the graph. The **Cypher and parameters** panel contains the exact statement and bindings for the visible paths.
 
-**Provider:** OpenAI. **Locked model:** `gpt-5.4-mini-2026-03-17`. **Key entry:** environment variable `LINKTRACE_LLM_API_KEY` in the shell that launches LinkTrace. Set it for the current shell without displaying it, then restart the web process from that shell if it was already running.
+**Default provider:** OpenAI. **Default model:** `gpt-5.4-mini-2026-03-17`. **Key entry:** environment variable `LINKTRACE_LLM_API_KEY` in the shell that launches LinkTrace. Set it for the current shell without displaying it, then restart the web process from that shell if it was already running.
+
+`LINKTRACE_LLM_BASE_URL` and `LINKTRACE_LLM_MODEL` optionally override the endpoint and model and default to `https://api.openai.com/v1` and `gpt-5.4-mini-2026-03-17` when unset or blank. Judges can leave both overrides unset and supply their OpenAI key through `LINKTRACE_LLM_API_KEY` as before. For OpenRouter, set `LINKTRACE_LLM_BASE_URL=https://openrouter.ai/api/v1` and `LINKTRACE_LLM_MODEL=baidu/ernie-5.5-flash-preview:free`, and supply the OpenRouter key through `LINKTRACE_LLM_API_KEY`.
 
 ```bash
 export PATH="$HOME/.local/bin:$PATH"
