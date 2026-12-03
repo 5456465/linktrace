@@ -4,23 +4,23 @@ LinkTrace compares companies across a 502-constituent S&P 500 snapshot and lets 
 
 ## Quick start
 
-Use Python **3.12** on Linux and run these commands from the repository root. The Relate store ships built. Once the embedded Relate package is installed, comparison, graph inspection, evidence, reports, and MCP tools work offline without an API key.
+The commands below were tested with **Python 3.12.3 on Linux**. The `relate-db` 1.4.0 package ships macOS, Windows, and Linux wheels. Run these commands from the repository root. The Relate store ships built. After installing the dependencies, comparison, graph inspection, evidence, reports, and MCP tools work offline without an API key.
 
 ```bash
 export PATH="$HOME/.local/bin:$PATH"
 python3.12 -m venv .venv
 source .venv/bin/activate
 export PYTHONPATH="$PWD/src"
-python -m pip install 'relate-db==1.4.0'
+python -m pip install -r requirements.txt
 unset LINKTRACE_LLM_API_KEY
 
-python -m linktrace graph inspect
+python -m linktrace graph inspect --summary
 python -m linktrace compare --companies "Home Depot" "Lowe's" --years 2023 2025
 python -m linktrace evidence E-hd-2025-revenue-2025
 python -m unittest discover -s tests -q
 ```
 
-The first results are consolidated USD millions from the original SEC filings. Each clickable value in the web UI resolves to the same evidence the CLI prints.
+Run `python -m linktrace graph inspect` to list every company. The comparison results are consolidated USD millions from the original SEC filings. Each clickable value in the web UI resolves to the same evidence the CLI prints.
 
 For a comparison using XBRL evidence, run Walmart against Target. Revenue CAGR from FY2022 through FY2025 is 5.939147% for Walmart and −1.343733% for Target.
 

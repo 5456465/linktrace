@@ -1,6 +1,9 @@
 import unittest
+from contextlib import redirect_stdout
+from io import StringIO
 from unittest.mock import patch
 
+from linktrace.__main__ import show_answer
 from linktrace.llm import KEY_VARIABLE
 from linktrace.model import DEFAULT_STORE
 from linktrace.research import CANONICAL_QUESTION, FOLLOW_UP, ask
@@ -8,6 +11,29 @@ from linktrace.web import Workspace
 
 
 class ResearchFlow(unittest.TestCase):
+    def test_cli_compare_renders_one_cagr_prefix_for_jpm(self):
+        rendered = StringIO()
+        with patch.dict("os.environ", {KEY_VARIABLE: ""}), redirect_stdout(rendered):
+            show_answer(ask(DEFAULT_STORE, "Compare JPM.", comparison={"companies": ["JPM"], "years": [2023, 2025]}))
+
+        cash_flow = next(line for line in rendered.getvalue().splitlines()
+                         if line.startswith("JPMorgan Chase · Operating cash flow"))
+        self.assertEqual(cash_flow.rsplit(" | ", 1)[-1], "CAGR requires positive start and end values.")
+
+    def test_cli_compare_renders_apple_captured_window(self):
+        cases = [
+            ([2021, 2025], "FY2021 is outside the captured window FY2022-FY2026."),
+            ([2021, 2027], "FY2021 and FY2027 are outside the captured window FY2022-FY2026."),
+        ]
+        for years, message in cases:
+            with self.subTest(years=years):
+                rendered = StringIO()
+                with patch.dict("os.environ", {KEY_VARIABLE: ""}), redirect_stdout(rendered):
+                    show_answer(ask(DEFAULT_STORE, "Compare Apple.", comparison={"companies": ["Apple"], "years": years}))
+                revenue = next(line for line in rendered.getvalue().splitlines()
+                               if line.startswith("Apple Inc. · Revenue"))
+                self.assertEqual(revenue.rsplit(" | ", 1)[-1], message)
+
     def test_web_workspace_and_cli_service_share_no_key_research(self):
         with patch.dict("os.environ", {KEY_VARIABLE: ""}):
             workspace = Workspace(DEFAULT_STORE)

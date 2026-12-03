@@ -10,6 +10,12 @@ WHERE c.company_id IN $company_ids AND f.fiscal_period IN $years
 RETURN properties(f) AS fact
 ORDER BY f.company_id, f.metric_id, f.fiscal_period LIMIT 10000
 """.strip()
+CAPTURED_YEAR_BOUNDS = """
+MATCH (f:Fact)
+WHERE f.company_id IN $company_ids AND f.snapshot_version = $snapshot
+  AND f.formula_version = 'reported-1'
+RETURN f.company_id AS company_id, min(f.fiscal_period) AS first_year, max(f.fiscal_period) AS last_year
+""".strip()
 
 
 def decimal_string(value):
@@ -49,6 +55,19 @@ def growth(prior, current, *, method):
     return {**result, "reason": reason}
 
 
+def outside_window_reasons(graph, company_ids, years, snapshot):
+    reasons = {}
+    for row in graph.query(CAPTURED_YEAR_BOUNDS, company_ids=company_ids, snapshot=snapshot):
+        first, last = row["first_year"], row["last_year"]
+        outside = [f"FY{year}" for year in years if not first <= year <= last]
+        if outside:
+            subject = " and ".join(outside)
+            verb = "is" if len(outside) == 1 else "are"
+            window = f"FY{first}" if first == last else f"FY{first}-FY{last}"
+            reasons[row["company_id"]] = f"{subject} {verb} outside the captured window {window}."
+    return reasons
+
+
 def query_company_financials(graph, company_ids, years, metrics, snapshot_version=None):
     if len(years) != 2 or any(type(year) is not int for year in years) or years[0] >= years[1]:
         raise ValueError("Choose two distinct fiscal years in increasing order.")
@@ -58,6 +77,13 @@ def query_company_financials(graph, company_ids, years, metrics, snapshot_versio
     params = dict(company_ids=company_ids, years=years, metrics=metrics, snapshot=snapshot["snapshot_version"])
     facts = {(f["company_id"], f["fiscal_period"], f["metric_id"]): f for row in graph.query(REPORTED_FACTS, **params)
              for f in [row["fact"]]}
+    missing_companies = [
+        company_id for company_id in company_ids
+        if any((company_id, year, metric) not in facts for year in years for metric in metrics)
+    ]
+    window_reasons = {}
+    if missing_companies:
+        window_reasons = outside_window_reasons(graph, missing_companies, years, params["snapshot"])
     series = []
     for company_id in company_ids:
         for metric in metrics:
@@ -71,7 +97,9 @@ def query_company_financials(graph, company_ids, years, metrics, snapshot_versio
             ]
             changes = {method: growth(*inputs, method=method) for method in ("yoy", "cagr")}
             for change in changes.values():
-                if change["status"] == "ok" and snapshot.get("derivations_version") == GROWTH_FORMULA_VERSION:
+                if change["status"] != "ok" and company_id in window_reasons:
+                    change["reason"] = window_reasons[company_id]
+                elif change["status"] == "ok" and snapshot.get("derivations_version") == GROWTH_FORMULA_VERSION:
                     change["fact_id"] = derived_id(params["snapshot"], company_id, metric, years, change["kind"])
             series.append({"company_id": company_id, "metric_id": metric, "facts": inputs, "changes": changes})
     assessments = {}

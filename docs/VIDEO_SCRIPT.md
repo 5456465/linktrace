@@ -1,16 +1,42 @@
-# LinkTrace demo script
+# LinkTrace demo script v2
 
-Target duration **1:55**. Start the web app using the keyed setup in the README. Keep the key-entry shell outside the recording. Confirm the app reports a reviewed conclusion before recording the keyed portion. [Setup](../README.md)
+Target duration **1:55**. Hard cap **2:00**. Run each shot once before recording.
 
-| Time | Show on screen | Narration |
+From the repository root, launch the web app using Zhipu GLM. Keep the key-entry shell off-screen. Use this setup in Windows PowerShell, or follow the Bash commands in the README.
+
+```powershell
+py -3.12 -m venv .venv
+.venv\Scripts\python.exe -m pip install -r requirements.txt
+$env:PYTHONPATH = "$PWD\src"
+$env:LINKTRACE_LLM_BASE_URL = "https://open.bigmodel.cn/api/paas/v4"
+$env:LINKTRACE_LLM_MODEL = "glm-5.3-flash"
+$env:LINKTRACE_LLM_API_STYLE = "chat"
+$secureKey = Read-Host 'GLM API key' -AsSecureString
+$plainKey = [System.Net.NetworkCredential]::new('', $secureKey).Password
+[Environment]::SetEnvironmentVariable('LINKTRACE_LLM_API_KEY', $plainKey, 'Process')
+.venv\Scripts\python.exe -m linktrace serve
+```
+
+Open [LinkTrace](http://127.0.0.1:8765) in the browser. [README quick start and keyed setup](../README.md)
+
+| Time | Show | Narration |
 | --- | --- | --- |
-| 0:00–0:12 | LinkTrace and the prefilled research question | “When an analyst compares two companies, every reported number should lead back to its filing. LinkTrace keeps that trail open.” |
-| 0:12–0:39 | Run the prefilled question. Hold on the financial table and conclusion. | “I’m comparing Home Depot and Lowe’s on revenue and operating cash flow, FY2023 versus FY2025. The figures come from their consolidated SEC statements. The conclusion cites the filings, and the cash-flow commentary shows the period it actually explains.” |
-| 0:39–1:04 | Select Home Depot’s FY2025 revenue. Open the original SEC filing. Return and expand **Cypher and parameters**. | “This value opens the evidence row and its original filing. The same Cypher retrieves the company, filing, and reported fact, and joins the two companies as peers.” |
-| 1:04–1:24 | Select Marvin R. Ellison in the graph, then use **Ask about the second company**. | “Marvin Ellison connects Lowe’s annual report to an earlier Home Depot disclosure. The follow-up keeps the original revenue growth ranking and selects Lowe’s, using official filings.” |
-| 1:24–1:46 | Submit the follow-up under **Deep reports**. Open the completed report and show its evidence map and gaps. | “The report records its scope and citations. I can reopen the published Markdown after the app restarts.” |
-| 1:46–1:55 | Show `python -m linktrace graph inspect` in a terminal and the two company names. | “The Relate directory store ships with the project, so you can inspect it and reproduce the comparison locally.” |
+| 0:00–0:10 | LinkTrace home; coverage line | "LinkTrace answers company questions where every number leads back to its SEC filing. It now covers 502 S&P 500 companies over five fiscal years — 478 with complete data, the rest reported honestly." |
+| 0:10–0:35 | Ask: "Compare Apple and Microsoft on revenue and operating cash flow, FY2023 vs FY2025." Hold on table + conclusion (live GLM pass 2026-12-03: revenue CAGR 4.20% vs 15.30%) | "Neither company was hand-seeded. The figures come from their XBRL filings on EDGAR, the growth rates are computed in code, and the conclusion cites the filings it used. Comparisons run by fiscal-year label, and every evidence card shows the exact period behind the number." |
+| 0:35–0:55 | Click one value → evidence card → open original SEC filing | "Every value opens its evidence: the XBRL concept, the reporting period, the accession number, and the original filing on sec.gov." |
+| 0:55–1:15 | Switch to the Home Depot / Lowe's comparison. In the evidence graph, show sector peers and expand Cypher + parameters. | "The graph knows these are retail peers through their GICS sub-industry, and the same Cypher that found them is shown for replay." |
+| 1:15–1:35 | Home Depot / Lowe's graph: Marvin Ellison path; publish deep report | "A curated layer adds what structured data cannot: filing excerpts and people. Marvin Ellison links Lowe's to an earlier Home Depot disclosure, and the report publishes with its evidence map and gaps." |
+| 1:35–1:55 | Terminal: `python -m linktrace graph inspect --summary` | "The Relate store ships with the project — 12,892 nodes, 22,234 relationships — so judges can inspect it and reproduce every comparison locally. Where a filing lacks a standard concept, LinkTrace says so instead of guessing." |
 
-The prefilled question is “Compare Home Depot and Lowe’s on revenue and operating cash flow, FY2023 vs FY2025. Explain the difference using official filings.”
+Fallback if the Apple/Microsoft shot misbehaves on recording day: use
+Walmart vs Target FY2022–FY2025 (verified: revenue CAGR 5.94% vs
+−1.34%) with the fiscal-label sentence above, or fall back to the
+original HD/LOW script and add one coverage sentence at 0:00. Do not
+narrate a capability that did not run on screen. Note: Walmart FY2025
+(2024-02-01–2025-01-31) and Target FY2025 (2025-02-02–2026-01-31) are
+offset by a year — never describe that pair as the same calendar
+period.
 
-Capture three screenshots from that run. Use the populated **Reported financials** section, the **Evidence graph** with the shared-person connections and Cypher panel open, and the **Evidence inspector** after clicking **164,683**. Keep the evidence title and SEC link visible. Use the [capture script](../scripts/capture_demo.py) with a running local web app, Python Playwright, and its Chromium browser. Save the video or demo link where judges can open it without a login or payment.
+For the Home Depot / Lowe’s shots, ask “Compare Home Depot and Lowe's on revenue and operating cash flow, FY2023 vs FY2025. Explain the difference using official filings.” Select Marvin R. Ellison in the graph. Under **Deep reports**, submit the research run and open the completed report.
+
+For the full Home Depot / Lowe’s fallback, use that question at 0:12. Open Home Depot’s FY2025 revenue evidence and show the Cypher replay at 0:39. Select Marvin Ellison and ask about the second company at 1:04, open the deep report at 1:24, and show the terminal inspection at 1:46.

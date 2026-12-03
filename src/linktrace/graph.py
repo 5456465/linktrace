@@ -70,20 +70,27 @@ class Graph:
         if rows[0]["total"] != 1:
             raise ValueError(f"Could not link {source_id} to {target_id}")
 
-    def inspect(self):
+    def inspect(self, *, summary=False):
         nodes = self.query(
             "MATCH (n) UNWIND labels(n) AS type RETURN type, count(*) AS total ORDER BY type"
         )
         edges = self.query(
             "MATCH ()-[r]->() RETURN type(r) AS type, count(*) AS total ORDER BY type"
         )
-        return {
+        inspection = {
             "nodes": {r["type"]: r["total"] for r in nodes},
             "relationships": {r["type"]: r["total"] for r in edges},
-            "companies": self.query(
-                "MATCH (c:Company) RETURN c.company_id AS company_id, c.name AS name ORDER BY name LIMIT 1000"
-            ),
         }
+        company_query = "MATCH (c:Company) RETURN c.company_id AS company_id, c.name AS name ORDER BY name"
+        if summary:
+            inspection.update(
+                companies_total=inspection["nodes"].get("Company", 0),
+                companies_sample=self.query(company_query + " LIMIT 10"),
+                note="Run graph inspect without --summary for the full company list.",
+            )
+        else:
+            inspection["companies"] = self.query(company_query + " LIMIT 1000")
+        return inspection
 
     def snapshot(self, *, complete=True):
         rows = self.query("MATCH (s:Snapshot) RETURN properties(s) AS snapshot LIMIT 1")

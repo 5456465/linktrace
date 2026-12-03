@@ -116,7 +116,7 @@ Codex run: `/home/hatch/.local/bin/codex exec -m gpt-6.2-sol
 
 - **Tests (re-run by coordinator):** `python -m unittest discover -s tests -q`
   → **15 tests, OK, 0 skipped** (2.9 s). Note: the suite uses unittest, not
-  pytest as CODEX_TASK.md §4 named — README documents the unittest command.
+  pytest as [CODEX_TASK.md §4](docs/process/CODEX_TASK.md) named — README documents the unittest command.
   The 1 skipped test in Codex's run was the ASGI transport test, skipped
   because fastapi/httpx were absent from the venv; after the coordinator
   installed `requirements.txt` it runs and passes.
@@ -169,7 +169,7 @@ Codex run: `/home/hatch/.local/bin/codex exec -m gpt-6.2-sol
      10-K htm SHA-256: `22d88ff79fe8a859e8b538cbd6988d0fc06ad8457f81c790c540d1466dbd243f`;
      LOW FY2025 10-K htm SHA-256: `6f12b49a572beb30b1e51bd52a64dddf726eb31d399f124f80429f934ffa2961`.
      Record original-file hashes in the manifest (plus the 2014 8-K).
-  3. Test-runner mismatch: CODEX_TASK.md §4 names pytest; the suite is
+  3. Test-runner mismatch: [CODEX_TASK.md §4](docs/process/CODEX_TASK.md) names pytest; the suite is
      unittest and pytest is not installed. README is consistent (unittest).
      Reconcile so a judge following either doc does not hit a missing tool.
   4. T6 clean-clone web check could not run in Codex's sandbox (proxy);
@@ -206,7 +206,7 @@ Codex run: `/home/hatch/.local/bin/codex exec -m gpt-6.2-sol
 
 - Codex: `/home/hatch/.local/bin/codex exec -m gpt-6.2-sol
   -c model_reasoning_effort="high"`, session proc_4ed84574c0b3, exit 0,
-  ~8.6 min, 84,823 tokens. Prompt: `FIX_ROUND_R2.md` (F1–F5). No commit.
+  ~8.6 min, 84,823 tokens. Prompt: [`FIX_ROUND_R2.md`](docs/process/FIX_ROUND_R2.md) (F1–F5). No commit.
 - Coordinator pre-verified the fix inputs: FY2024 figures re-checked in
   SEC XBRL companyfacts (HD 159,514 / 19,810; LOW 83,674 / 9,625); the
   three original-file SHA-256s re-computed from fresh coordinator downloads
@@ -227,7 +227,7 @@ Codex run: `/home/hatch/.local/bin/codex exec -m gpt-6.2-sol
     GMS / SRS Distribution appear in the HD 10-K. README no longer
     mentions `REVISION_OF` (0 hits); `REVISION_OF` edges remain zero —
     no amendment pair exists in scope — honestly disclosed.
-  - F5: no `pytest` references left in `CODEX_TASK.md`.
+  - F5: no `pytest` references left in [`CODEX_TASK.md`](docs/process/CODEX_TASK.md).
   - Tests: `python -m unittest discover -s tests -q` → **15/15 OK,
     0 skipped**, standard run, 2.9 s (Codex's "standard run stalled" was
     its sandbox blocking asyncio's wakeup socket, not a suite defect).
@@ -280,7 +280,7 @@ Codex run: `/home/hatch/.local/bin/codex exec -m gpt-6.2-sol
 | Lowe’s | Revenue | −0.05269% | 83,674 | `E-low-2025-revenue-2024` | 3.121639% |
 | Lowe’s | Operating cash flow | 10.081498% | 9,625 | `E-low-2025-operating_cash_flow-2024` | 2.483117% |
 
-- Updated all three test references in `CODEX_TASK.md` to `python -m unittest discover -s tests -q`. The initial run stalled entering Starlette’s `TestClient` and was interrupted with exit `130`. The verbose diagnostic timed out with exit `124`. An isolated probe reproduced the sandbox’s `PermissionError` on the socket-pair write asyncio uses to wake its event loop. With a temporary `PYTHONPATH` hook that capped selector waits at 20 ms, `.venv/bin/python -m unittest discover -s tests -q` exited `0` and printed `Ran 15 tests in 3.491s` and `OK`. The hook lived outside the repository. The suite also emitted Starlette’s HTTPX deprecation warning.
+- Updated all three test references in [`CODEX_TASK.md`](docs/process/CODEX_TASK.md) to `python -m unittest discover -s tests -q`. The initial run stalled entering Starlette’s `TestClient` and was interrupted with exit `130`. The verbose diagnostic timed out with exit `124`. An isolated probe reproduced the sandbox’s `PermissionError` on the socket-pair write asyncio uses to wake its event loop. With a temporary `PYTHONPATH` hook that capped selector waits at 20 ms, `.venv/bin/python -m unittest discover -s tests -q` exited `0` and printed `Ran 15 tests in 3.491s` and `OK`. The hook lived outside the repository. The suite also emitted Starlette’s HTTPX deprecation warning.
 - `./scripts/pre-commit --worktree` exited `0` with zero credential-shaped matches. No commit was made.
 
 ## 2026-11-28 — Submission screenshots captured (Muse, no Codex)
@@ -292,7 +292,7 @@ Codex run: `/home/hatch/.local/bin/codex exec -m gpt-6.2-sol
 
 - Tests re-run: 15/15 OK. `./scripts/pre-commit --worktree` clean.
   First-commit file count re-counted at 61 (Dec 1 note said 60,
-  before `FIRST_COMMIT_RUNBOOK.md` was added); runbook and
+  before [`FIRST_COMMIT_RUNBOOK.md`](docs/process/FIRST_COMMIT_RUNBOOK.md) was added); runbook and
   `SUBMISSION_DRAFT.md` corrected. Official rules re-checked
   2026-12-02 (relate.devpost.com/rules): deadline Fri 2026-12-11
   18:00 PST = Sat 2026-12-12 10:00 CST; topic `relate` required,
@@ -425,3 +425,16 @@ All 52 tests passed after A7, and the credential scan was clean. Screenshots wer
 - The R5C session sandbox was read-only, so the coordinator applied the patch from the session diff with `patch -p1` and verified the files changed.
 - Coordinator-confirmed verification passed. The full suite reported 65 tests OK (exit 0). The credential scan `./scripts/pre-commit --worktree` and `git diff --check` both exited 0. The HD/LOW FY2023-FY2025 CAGRs remained unchanged at 3.860152 / -12.189661 / -0.05269 / 10.081498.
 - All dummy-key probes handled errors gracefully, with facts intact and zero key leakage. Default Responses raised `AuthenticationError`, Chat with an unroutable base raised `APIConnectionError`, and Chat with the GLM base raised `AuthenticationError`.
+
+## R6 — Judge-simulation submission fixes (2026-12-03)
+
+- The judge-simulation re-score of public HEAD `586c893` was **87/100**, with Relate 27/30, Functionality 22/25, Usefulness 17/20, Documentation 13/15, and Creativity 8/10. Documentation lost two points on the quick-start install path, stale submission draft and video script, comparison wording, the platform statement, and process files at the repository root.
+- The README quick start now installs `requirements.txt` and identifies Python 3.12.3 on Linux as the tested setup. It also lists the macOS, Windows, and Linux wheels for `relate-db` 1.4.0. Python 3.13 was unavailable on this machine, so `requires-python` remains `>=3.12,<3.13`.
+- The submission draft records the coordinator’s 2026-12-03 GLM pass on `586c893`. All three asks returned reviewed, cited conclusions and the web root returned HTTP 200. The v2 recording script leads with Apple/Microsoft, targets 1:55 with a 2:00 cap, and specifies off-screen key entry for `glm-5.3-flash` using Chat Completions. The disclosure now reflects both SDK adapters.
+- The CLI displays the JPM cash-flow CAGR reason with one prefix. Missing periods outside a company’s captured range name the requested fiscal year and the window derived from the snapshot’s reported facts. The finance calculations and not-calculable statuses are unchanged.
+- Moved the task, first-commit runbook, and R2 brief under `docs/process/` with their contents intact. Updated inbound links.
+- The coordinator verified the pre-A8 R6 tree on Python 3.12.3 with 67 tests passing (exit 0). The final R6B verification supersedes that run. The coordinator confirmed all 70 tests passed (exit 0) outside the sandbox using `PYTHONPATH="$PWD/src" ./.venv/bin/python -m unittest discover -s tests -q`.
+- The coordinator ran the R6B README quick start verbatim on 2026-12-03 in a fresh copy with a fresh virtual environment. It passed end to end. Virtual environment creation, `python -m pip install -r requirements.txt`, `graph inspect --summary`, the HD/LOW comparison, evidence lookup, and all 70 tests each exited 0.
+- R6B implemented and verified A8. The README and recording script use `graph inspect --summary` for first-run inspection. It reported 12,892 nodes, 22,234 relationships, and 502 companies with a 10-company sample in 69 lines. Default `graph inspect` returned all 502 companies in 2,035 lines.
+- The HD/LOW comparison returned CAGRs of `3.860152`, `-12.189661`, `-0.05269`, and `10.081498`. JPM printed “CAGR requires positive start and end values.” Apple FY2021–FY2025 printed “FY2021 is outside the captured window FY2022-FY2026.”
+- The R6B PowerShell snippet sets the process API key after prompting for it securely. The credential scan `./scripts/pre-commit --worktree` and `git diff --check` both exited 0.

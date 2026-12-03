@@ -35,8 +35,8 @@ def show_answer(answer):
             else:
                 values.append(f"FY{fact['fiscal_period']} {fact['status']}")
         change = row["changes"]["cagr"]
-        annotated = f"{change['value_decimal']}%" if change["status"] == "ok" else change["reason"]
-        print(f"{names[row['company_id']]} · {METRICS[row['metric_id']]['label']} — {' → '.join(values)} | CAGR {annotated}")
+        annotated = f"CAGR {change['value_decimal']}%" if change["status"] == "ok" else change["reason"]
+        print(f"{names[row['company_id']]} · {METRICS[row['metric_id']]['label']} — {' → '.join(values)} | {annotated}")
     print(f"\n{answer['draft']['message']}")
     for claim in answer["claims"]:
         print(f"- [{claim['kind']}] {claim['text']} [{', '.join(claim['evidence_ids'])}]"
@@ -72,7 +72,8 @@ def main():
     edgar.add_argument("--snapshot", default=EDGAR_SNAPSHOT_VERSION)
     edgar.add_argument("--manifest-out", type=Path, default=DEFAULT_INGEST_MANIFEST)
     graph_commands = commands.add_parser("graph").add_subparsers(dest="graph_command", required=True)
-    base(graph_commands, "inspect")
+    inspect = base(graph_commands, "inspect")
+    inspect.add_argument("--summary", action="store_true", help="Show graph counts and a sample of companies")
     focus = base(graph_commands, "focus")
     focus.add_argument("kind", choices=["person", "topic", "event"])
     focus.add_argument("id")
@@ -165,7 +166,7 @@ def main():
                 if args.command == "evidence":
                     output(read_evidence(graph, args.id))
                 elif args.graph_command == "inspect":
-                    output(graph.inspect())
+                    output(graph.inspect(summary=args.summary))
                 elif args.graph_command == "focus":
                     output(traverse_graph(graph, focus_type=args.kind, focus_id=args.id))
                 else:

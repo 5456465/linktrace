@@ -8,7 +8,7 @@
 
 LinkTrace helps research and corporate strategy analysts defend a comparison to a client or portfolio manager. The shipped S&P 500 snapshot captures membership as of 2026-12-02 and covers five fiscal years per company for revenue and operating cash flow. Coverage is full for 478 companies, partial for 22, and missing for 2. Tier 1 cites SEC EDGAR XBRL facts across the snapshot. Tier 2 preserves curated Home Depot and Lowe’s statement, MD&A, and historical filing excerpts. [Coverage and methodology](docs/COVERAGE.md)
 
-The demo uses those curated excerpts to compare Home Depot and Lowe’s on consolidated revenue and operating cash flow for FY2023 and FY2025. Open a value to see the financial statement it came from. Ask about the second company to retain the original ranking, snapshot and official-source scope. Publish the follow-up as Markdown with citations and coverage gaps.
+The demo opens with Apple and Microsoft, comparing consolidated revenue and operating cash flow for FY2023 and FY2025. Open a value to see the financial statement it came from. The Home Depot and Lowe’s segment uses curated excerpts to trace Marvin Ellison’s connection and publishes a deep report with citations and coverage gaps.
 
 ## What connects to what
 
@@ -30,9 +30,9 @@ Official Rules §§3–4 were rechecked on November 28, 2026. The deadline is **
 - [x] README describes Relate’s role, the directory store, setup and first result. [README](README.md)
 - [x] Packaged Relate directory store is independently readable with v1.4.0. [Store inspection instructions](data/relate-store/STORE_README.md) · [Build log](BUILD_LOG.md)
 - [x] No-key CLI research, evidence, replay, and reports verified on a fresh copy. [Build log](BUILD_LOG.md)
-- [x] Full install and browser run verified in a clean environment (2026-12-01): fresh copy + fresh venv, `pip install -r requirements.txt` succeeds (FastAPI/Uvicorn now installable), README quick start passes, 15/15 tests pass, web UI serves and re-captured screenshots are byte-identical to `docs/screenshots/`. Credential scan (`scripts/pre-commit --worktree`) clean; first commit would add 61 files (re-counted 2026-12-02, tests 15/15 re-run the same day). See `FIRST_COMMIT_RUNBOOK.md`.
-- [ ] Live keyed flow verified with the entrant's key (`LINKTRACE_LLM_API_KEY`). The drafted conclusion has not yet run against the real model; the video needs this run first.
-- [ ] Public demo video of at most two minutes or a working public demo link, showing the keyed flow. [Video script](docs/VIDEO_SCRIPT.md)
+- [x] The coordinator ran the R6B README quick start end to end on 2026-12-03 in a fresh copy and fresh virtual environment, with all 70 tests passing. [Build log](BUILD_LOG.md)
+- [x] Live keyed flow verified on 2026-12-03 on commit `586c893` with GLM `glm-5.3-flash`. Three asks returned reviewed, cited conclusions and the web root returned HTTP 200.
+- [ ] Publish the public demo video. Lead with the Apple/Microsoft comparison, aim for 1:55 and keep the total at or below 2:00. Set `LINKTRACE_LLM_API_STYLE=chat` and `LINKTRACE_LLM_MODEL=glm-5.3-flash` for the keyed flow and keep API key entry off-screen. [Video script](docs/VIDEO_SCRIPT.md)
 - [x] Facts table, graph, and evidence screenshots re-captured on 2026-12-02. The facts screenshot is byte-identical to the prior capture. The graph and evidence screenshots were refreshed, and the graph now shows sector topics. [Screenshots](docs/screenshots/)
 - [x] Devpost title, use case, benefits, and graph connections drafted above.
 - [x] Product, third-party tools, Codex use, app model, and IRIS lineage disclosed. [Disclosure](DISCLOSURE.md)

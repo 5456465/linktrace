@@ -21,7 +21,7 @@ Tier 1 financial values come from SEC EDGAR’s XBRL company-facts API. The inge
 | SQLite | Job state and atomic report publication through Python | [Public domain](https://sqlite.org/copyright.html) |
 | FastAPI 0.135.1 | Web API and static UI serving | [MIT](https://github.com/fastapi/fastapi/blob/master/LICENSE) |
 | Uvicorn 0.41.0 | Local ASGI server | [BSD-3-Clause](https://github.com/Kludex/uvicorn/blob/main/LICENSE.md) |
-| OpenAI Python SDK 2.30.0 | Responses API adapter | [Apache-2.0](https://github.com/openai/openai-python/blob/main/LICENSE) |
+| OpenAI Python SDK 2.30.0 | Responses + Chat Completions adapter | [Apache-2.0](https://github.com/openai/openai-python/blob/main/LICENSE) |
 
 The dependencies are installed from upstream. The MCP server implements the [public stdio protocol](https://modelcontextprotocol.io/specification/2025-11-25/basic/transports) over the same research tools. LinkTrace is released under [Apache-2.0](LICENSE).
 
