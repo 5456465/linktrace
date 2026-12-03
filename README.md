@@ -61,17 +61,41 @@ Open [http://127.0.0.1:8765](http://127.0.0.1:8765). The canonical question is p
 
 **Default provider:** OpenAI. **Default model:** `gpt-5.4-mini-2026-03-17`. **Key entry:** environment variable `LINKTRACE_LLM_API_KEY` in the shell that launches LinkTrace. Set it for the current shell without displaying it, then restart the web process from that shell if it was already running.
 
-`LINKTRACE_LLM_BASE_URL` and `LINKTRACE_LLM_MODEL` optionally override the endpoint and model and default to `https://api.openai.com/v1` and `gpt-5.4-mini-2026-03-17` when unset or blank. Judges can leave both overrides unset and supply their OpenAI key through `LINKTRACE_LLM_API_KEY` as before. For OpenRouter, set `LINKTRACE_LLM_BASE_URL=https://openrouter.ai/api/v1` and `LINKTRACE_LLM_MODEL=baidu/ernie-5.5-flash-preview:free`, and supply the OpenRouter key through `LINKTRACE_LLM_API_KEY`.
+`LINKTRACE_LLM_BASE_URL` and `LINKTRACE_LLM_MODEL` optionally override the endpoint and model and default to `https://api.openai.com/v1` and `gpt-5.4-mini-2026-03-17` when unset or blank. `LINKTRACE_LLM_API_STYLE=chat` selects OpenAI-compatible Chat Completions. `responses` is the default when the setting is unset, blank, or unknown. Judges can leave all three overrides unset and supply their OpenAI key through `LINKTRACE_LLM_API_KEY` to use the default OpenAI Responses API.
+
+If a Chat Completions endpoint rejects the `json_schema` response format with HTTP 400, LinkTrace retries once with `json_object` and appends the schema to the user message.
+
+Reasoning models need token headroom and low effort, so LinkTrace requests `reasoning_effort="low"` with `max_tokens=4000` on the first Chat attempt, and we recommend avoiding `glm-4-flash` because it wraps JSON in Markdown fences.
+
+For OpenRouter, set `LINKTRACE_LLM_BASE_URL=https://openrouter.ai/api/v1`, `LINKTRACE_LLM_MODEL=baidu/ernie-5.5-flash-preview:free`, and `LINKTRACE_LLM_API_STYLE=responses`.
+
+For zero-cost Chat Completions, use Zhipu GLM as the primary route or Google AI Studio as an alternative. Supply the provider's key through `LINKTRACE_LLM_API_KEY`.
+
+**Zhipu GLM**
+
+```bash
+export LINKTRACE_LLM_BASE_URL=https://open.bigmodel.cn/api/paas/v4
+export LINKTRACE_LLM_MODEL=glm-5.3-flash
+export LINKTRACE_LLM_API_STYLE=chat
+```
+
+**Google AI Studio**
+
+```bash
+export LINKTRACE_LLM_BASE_URL=https://generativelanguage.googleapis.com/v1beta/openai
+export LINKTRACE_LLM_MODEL=gemini-2.5-flash
+export LINKTRACE_LLM_API_STYLE=chat
+```
 
 ```bash
 export PATH="$HOME/.local/bin:$PATH"
-read -rs -p 'OpenAI key: ' LINKTRACE_LLM_API_KEY
+read -rs -p 'Provider key: ' LINKTRACE_LLM_API_KEY
 printf '\n'
 export LINKTRACE_LLM_API_KEY
 python -m linktrace ask 'Compare Home Depot and Lowe’s on revenue and operating cash flow, FY2023 vs FY2025. Explain the difference using official filings.'
 ```
 
-The Responses API can classify intent and metric requests, and draft by selecting and ordering verified statements. The app resolves companies and periods, computes all values, and checks each statement against its citations before publication. Without a key, drafting reports “needs a key — see README.” The fact table, filing excerpts, graph, and cited report still work. The model identifier and Structured Outputs support are documented by the provider. [Official model documentation](https://developers.openai.com/api/docs/models/gpt-5.4-mini)
+The configured model can classify intent and metric requests, and draft by selecting and ordering verified statements. The app resolves companies and periods, computes all values, and checks each statement against its citations before publication. Without a key, drafting reports “needs a key — see README.” The fact table, filing excerpts, graph, and cited report still work. The default model identifier and Structured Outputs support are documented by OpenAI. [Official model documentation](https://developers.openai.com/api/docs/models/gpt-5.4-mini)
 
 ## Why Relate
 

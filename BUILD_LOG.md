@@ -405,3 +405,23 @@ All 52 tests passed after A7, and the credential scan was clean. Screenshots wer
   - The credential scan `./scripts/pre-commit --worktree` exited 0.
   - The HD/LOW FY2023–FY2025 compare CAGRs remained 3.860152 / −12.189661 / −0.05269 / 10.081498.
   - Dummy-key probes returned `Model request unavailable (...)` gracefully, with facts intact and no key leakage. The OpenRouter endpoint returned an authentication error with a dummy key, and an unroutable override endpoint yielded a connection error, confirming the override wiring end to end.
+
+## R5 — Optional Chat Completions adapter (2026-12-03)
+
+- OpenRouter registration could not be completed even with a human Turnstile click, so Zhipu GLM-4-Flash is the primary zero-cost route. GitHub Models was fully retired on 2026-07-30, which removed it as a fallback. [GitHub Changelog](https://github.blog/changelog/2026-07-01-github-models-is-being-fully-retired-on-july-30-2026/)
+- Added `LINKTRACE_LLM_API_STYLE=chat` to select Chat Completions with the existing endpoint and model overrides and a shared strict schema. The Responses request remains the default. Chat uses `max_tokens=850` for broader provider compatibility.
+- After an HTTP 400 on the strict Chat Completions `json_schema` request, LinkTrace retries once with `json_object` and appends the schema to the user message.
+- Codex `gpt-6.2-sol` at high reasoning effort implemented the round.
+- Coordinator-confirmed verification passed. The full suite reported 65 tests OK with `PYTHONPATH="$PWD/src"` (exit 0). The credential scan `./scripts/pre-commit --worktree` exited 0. The HD/LOW FY2023-FY2025 comparison exited 0 with unchanged CAGRs of 3.860152 / -12.189661 / -0.05269 / 10.081498.
+- All dummy-key probes exited 0 with facts intact and zero dummy-key leakage. Default Responses raised `AuthenticationError`, Chat with an unroutable base raised `APIConnectionError`, and Chat with the GLM base raised `AuthenticationError`.
+- The coordinator found one regression. Codex fixed it by moving the `BadRequestError` import into the Chat branch so the OpenAI-only SDK stub contract passes.
+- A live provider request with a real key remains unverified until the entrant runs it.
+
+## R5C — Chat-path reasoning budget fix (2026-12-03)
+
+- The coordinator's live GLM check found that `glm-5.3-flash` used 423 reasoning tokens and 659 completion tokens total for a five-claim draft at default effort. Real asks hit the 850-token cap with `finish_reason=length` and empty content.
+- With low effort and a 4000-token cap, the same draft used 1 reasoning token and 230 completion tokens total, returning schema-conformant JSON in 7.8 seconds. `glm-4-flash` wrapped its JSON in Markdown fences and failed parsing.
+- The first Chat request now sends `reasoning_effort="low"` and `max_tokens=4000`. The HTTP 400 retry uses `max_tokens=4000` with `json_object`, the schema appended to the user message, and no reasoning effort parameter.
+- The R5C session sandbox was read-only, so the coordinator applied the patch from the session diff with `patch -p1` and verified the files changed.
+- Coordinator-confirmed verification passed. The full suite reported 65 tests OK (exit 0). The credential scan `./scripts/pre-commit --worktree` and `git diff --check` both exited 0. The HD/LOW FY2023-FY2025 CAGRs remained unchanged at 3.860152 / -12.189661 / -0.05269 / 10.081498.
+- All dummy-key probes handled errors gracefully, with facts intact and zero key leakage. Default Responses raised `AuthenticationError`, Chat with an unroutable base raised `APIConnectionError`, and Chat with the GLM base raised `AuthenticationError`.

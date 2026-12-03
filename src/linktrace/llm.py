@@ -23,20 +23,54 @@ class Drafter:
             from openai import OpenAI
             base_url = os.environ.get("LINKTRACE_LLM_BASE_URL", "").strip() or BASE_URL
             model = os.environ.get("LINKTRACE_LLM_MODEL", "").strip() or MODEL
+            use_chat = os.environ.get("LINKTRACE_LLM_API_STYLE", "").strip().lower() == "chat"
+            json_schema = {
+                "name": name, "strict": True,
+                "schema": {"type": "object", "properties": properties,
+                           "required": list(properties), "additionalProperties": False},
+            }
             with OpenAI(api_key=os.environ[KEY_VARIABLE], base_url=base_url,
                         timeout=timeout, max_retries=0) as client:
-                response = client.responses.create(
-                    model=model, instructions=instructions, input=json.dumps(payload, ensure_ascii=False),
-                    store=False, max_output_tokens=850, reasoning={"effort": "none"},
-                    text={"format": {
-                        "type": "json_schema", "name": name, "strict": True,
-                        "schema": {"type": "object", "properties": properties,
-                                   "required": list(properties), "additionalProperties": False},
-                    }},
-                )
-            if response.status != "completed" or not response.output_text:
-                raise DraftUnavailable("The drafting provider returned an incomplete response.")
-            return json.loads(response.output_text)
+                payload_json = json.dumps(payload, ensure_ascii=False)
+                if use_chat:
+                    from openai import BadRequestError
+
+                    try:
+                        response = client.chat.completions.create(
+                            model=model,
+                            messages=[{"role": "system", "content": instructions},
+                                      {"role": "user", "content": payload_json}],
+                            response_format={"type": "json_schema", "json_schema": json_schema},
+                            temperature=0, max_tokens=4000, reasoning_effort="low",
+                        )
+                    except BadRequestError:
+                        schema_json = json.dumps(json_schema["schema"], ensure_ascii=False)
+                        retry_payload = (
+                            f"{payload_json}\n"
+                            f"Respond with a single JSON object matching this JSON Schema exactly: {schema_json}"
+                        )
+                        response = client.chat.completions.create(
+                            model=model,
+                            messages=[{"role": "system", "content": instructions},
+                                      {"role": "user", "content": retry_payload}],
+                            response_format={"type": "json_object"},
+                            temperature=0, max_tokens=4000,
+                        )
+                else:
+                    response = client.responses.create(
+                        model=model, instructions=instructions, input=payload_json,
+                        store=False, max_output_tokens=850, reasoning={"effort": "none"},
+                        text={"format": {"type": "json_schema", **json_schema}},
+                    )
+            if use_chat:
+                choices = getattr(response, "choices", None)
+                message = getattr(choices[0], "message", None) if choices else None
+                content = getattr(message, "content", None)
+                if isinstance(content, str) and content.strip():
+                    return json.loads(content)
+            elif response.status == "completed" and response.output_text:
+                return json.loads(response.output_text)
+            raise DraftUnavailable("The drafting provider returned an incomplete response.")
         except DraftUnavailable:
             raise
         except Exception as error:
